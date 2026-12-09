@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<title>Wade's Letter</title>
+<meta name="description" content="A real letter in your mailbox once a month. Typed, stamped, free.">
+<meta property="og:title" content="Get Wade's Letter">
+<meta property="og:description" content="A real letter in your mailbox once a month. Typed, stamped, free.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wadesellers.com/letter/">
+<meta property="og:image" content="https://wadesellers.com/letter/og.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An old black typewriter under a lamp with a sheet of paper that reads: Once a month, I type a real letter. It's free.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://wadesellers.com/letter/">
+<script>/* the letter lives at wadesellers.com/letter now; the old address forwards, keeping which link they came from */if(/(^|\.)mailboxmemoirs\.club$/.test(location.hostname))location.replace("https://wadesellers.com/letter/"+location.search);</script>
+<meta name="theme-color" content="#050403">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="machine.webp">
+<style>
+:root{
+  --W:min(100vw,480px);
+  --H:100vh;
+  --strip:calc(22px + env(safe-area-inset-bottom));
+  --mh:calc(var(--W)*.4273);                                   /* platen to the bottom of the body */
+  --keys:clamp(0px,calc(var(--H) - 588px),calc(var(--W)*.224)); /* the key rows show when there is room */
+  --pl:calc(var(--strip) + var(--mh) + var(--keys));
+  --feedH:calc(var(--H) - var(--pl));
+  --em:calc(var(--W)*.0427);                                    /* the envelope is 20.6em wide */
+  --lh:calc(var(--W)*.062);
+  --ink:#2b2017;
+  --kraft:#dcb078;
+  --type:"Courier New",Courier,ui-monospace,monospace;
+  --gold:#b89655;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#050403;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+#stage{position:fixed;top:0;left:50%;width:var(--W);height:var(--H);margin-left:calc(var(--W)/-2);overflow:hidden;background:#050403}
+#scene{position:absolute;inset:0;transition:transform .5s cubic-bezier(.4,0,.2,1);
+  background:radial-gradient(95% 44% at 50% var(--feedH),#1d150d 0%,#0b0806 55%,rgba(5,4,3,0) 100%)}
+
+/* where paper lives: everything in here disappears behind the platen */
+#feed{position:absolute;left:0;right:0;top:0;height:var(--feedH);overflow:hidden}
+#lamp{position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(125% 78% at 50% 100%,rgba(10,6,2,0) 0%,rgba(14,9,3,.16) 34%,rgba(12,8,3,.5) 68%,rgba(8,5,2,.74) 100%)}
+
+/* one sheet of paper: it has a top edge, and the carriage carries it */
+.sheet{position:absolute;z-index:1;top:100%;left:calc(50% - var(--W)*.075);width:calc(var(--W)*.7);height:calc(var(--W)*.9);cursor:pointer;
+  background:#ffe3b0;box-shadow:0 0 40px rgba(0,0,0,.55);will-change:transform}
+.sheet::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 12%),repeating-linear-gradient(0deg,rgba(120,80,30,.03) 0 1px,transparent 1px 3px);pointer-events:none}
+.lines{position:absolute;left:calc(var(--W)*.075);top:calc(var(--lh)*1.6)}
+.ln{height:var(--lh);line-height:var(--lh);font-size:calc(var(--W)*.042);font-weight:700;color:var(--ink);white-space:pre}
+.ln span{display:inline-block}
+.ln.mail{position:relative;width:calc(var(--W)*.56)}
+.ln.mail input{display:block;width:100%;height:var(--lh);border:0;border-bottom:1px dashed rgba(60,38,15,.45);border-radius:0;background:transparent;outline:0;
+  font:700 max(16px,calc(var(--W)*.042))/1 var(--type);color:var(--ink);caret-color:#8a2f1f;padding:0 0 0 6px;appearance:none;-webkit-appearance:none}
+.ln.mail input::placeholder{color:rgba(60,38,15,.42);font-weight:400}
+.ln.mail::before{content:"";position:absolute;left:0;top:14%;width:2px;height:72%;background:#8a2f1f;animation:blink 1s steps(1) infinite}
+.ln.mail:focus-within::before,.ln.mail.done::before{display:none}
+.ln.mail.done input{border-bottom-color:transparent;padding-left:0}
+.ln.mail input:-webkit-autofill,.ln.mail input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);transition:background-color 99999s ease-in-out 0s;caret-color:#8a2f1f}
+@keyframes blink{50%{opacity:0}}
+#probe{position:absolute;visibility:hidden;height:auto}
+
+/* an envelope face: the big one in the machine and the small ones in the tray are the same drawing */
+.face{font-family:var(--type);font-weight:700;color:var(--ink);background:var(--kraft);border-radius:.15em}
+.face::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(170deg,rgba(255,255,255,.08),transparent 40%),repeating-linear-gradient(92deg,rgba(90,60,25,.05) 0 1px,transparent 1px 3px)}
+.face .ret{position:absolute;left:.9em;top:.8em;font-size:.6em;line-height:1.3;opacity:.82;letter-spacing:.02em}
+.face .stamp{position:absolute;right:.8em;top:.7em;width:2.5em;height:3em;background:#ecdcb9;border:.19em dotted var(--kraft);
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+.face .stamp i{display:block;width:1.62em;height:1.62em;background:radial-gradient(circle at 66% 34%,#f2e3bd 0 .26em,transparent .3em),linear-gradient(#1b2740,#34415f)}
+.face .stamp b{font-size:.34em;line-height:1;letter-spacing:.08em;color:#3a3028;margin-top:.55em}
+
+#env{position:absolute;z-index:2;left:6%;width:88%;bottom:0;height:calc(var(--em)*15.6);font-size:var(--em);transform:translateY(106%);
+  box-shadow:0 0 50px rgba(0,0,0,.6);transition:transform .12s ease-out}
+#env[hidden]{display:none}
+#env.shake{animation:shake .32s}
+@keyframes shake{25%{margin-left:-5px}50%{margin-left:5px}75%{margin-left:-3px}}
+.addr{position:absolute;left:2.4em;right:1em;top:4.05em}
+.addr .row{display:flex;gap:.6em}
+.addr input{display:block;width:100%;min-width:0;height:calc(var(--em)*2.12);border:0;border-bottom:1px dashed rgba(60,38,15,.4);border-radius:0;background:transparent;outline:0;
+  font:700 max(16px,var(--em))/1 var(--type);color:var(--ink);caret-color:#8a2f1f;padding:.25em 1px 0;appearance:none;-webkit-appearance:none}
+.addr input::placeholder{color:rgba(60,38,15,.45);font-weight:400}
+.addr input:focus{border-bottom:1px solid #8a2f1f}
+.addr input.bad{border-bottom:2px solid #8a2f1f}
+.addr .st{flex:0 0 3.7em}
+.addr .zip{flex:0 0 4.5em}
+.addr input:-webkit-autofill,.addr input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);transition:background-color 99999s ease-in-out 0s;caret-color:#8a2f1f}
+.hp{position:absolute;left:-9999px;top:-9999px}
+
+/* the machine */
+#mach{position:absolute;left:0;top:var(--feedH);width:100%;height:calc(var(--mh) + var(--keys));overflow:hidden;cursor:pointer;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#machine{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+#keyfx{position:absolute;left:0;top:0;width:calc(var(--W)*.05);height:calc(var(--W)*.05);margin:calc(var(--W)*-.025) 0 0 calc(var(--W)*-.025);border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,220,160,.7),rgba(255,190,110,.25) 55%,transparent 72%)}
+#guide{position:absolute;left:44.07%;width:11.85%;height:auto;top:calc(var(--feedH) - var(--W)*.03565);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));z-index:4}
+#bar{position:absolute;left:50%;top:calc(var(--feedH) - var(--W)*.012);width:3px;margin-left:-1.5px;height:calc(var(--W)*.2);transform-origin:50% 0;opacity:0;pointer-events:none;z-index:3;
+  background:linear-gradient(#e6d6b0,#6b5a3c 14%,#2a2218 60%,transparent)}
+#dark{position:absolute;inset:0;z-index:6;background:#030201;opacity:.6;transition:opacity .7s;pointer-events:none}
+#dark.lit{opacity:0}
+
+#strip{position:absolute;left:0;right:0;bottom:0;height:var(--strip);z-index:7;background:#050403;pointer-events:none}
+#strip::before{content:"";position:absolute;left:0;right:0;top:-34px;height:34px;background:linear-gradient(rgba(5,4,3,0),#050403)}
+/* the button sits over the type basket, just under the paper; its note sits under it */
+#act{position:absolute;left:0;right:0;top:calc(var(--feedH) + var(--W)*.2 - 23px);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#act>*{pointer-events:auto}
+#note{min-height:13px;font-size:10.5px;line-height:13px;letter-spacing:.04em;color:#cdb98f;text-align:center;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}
+#note.err{color:#e8ab8e}
+#cta{font:700 15px/1 var(--type);letter-spacing:.14em;text-transform:uppercase;color:#f1dfb6;background:linear-gradient(#241a10,#120c07);
+  border:1px solid var(--gold);border-radius:999px;height:46px;padding:0 26px;min-width:230px;cursor:pointer;
+  box-shadow:0 0 0 3px #0a0705,0 0 0 4px rgba(184,150,85,.35),0 8px 24px rgba(0,0,0,.6);transition:opacity .3s,transform .1s}
+#cta:active{transform:translateY(1px)}
+#cta:disabled{opacity:.35}
+#cta.dim{opacity:.5;border-color:rgba(184,150,85,.5)}
+#cta.glow{animation:glow 1.3s ease-in-out infinite;border-color:#e2c27c}
+@keyframes glow{0%,100%{box-shadow:0 0 0 3px #0a0705,0 0 0 4px rgba(184,150,85,.5),0 0 14px rgba(255,205,130,.2)}50%{box-shadow:0 0 0 3px #0a0705,0 0 0 5px rgba(226,194,124,.95),0 0 46px rgba(255,205,130,.6);transform:scale(1.04)}}
+#cta[hidden]{display:none}
+#cta.beacon{animation:beacon 1.25s ease-in-out infinite;border-color:#e2c27c}
+@keyframes beacon{0%,100%{box-shadow:0 0 0 3px #0a0705,0 0 0 4px rgba(184,150,85,.5),0 0 14px rgba(255,205,130,.2)}50%{box-shadow:0 0 0 3px #0a0705,0 0 0 5px rgba(226,194,124,.95),0 0 46px rgba(255,205,130,.6);transform:scale(1.03)}}
+#note.call{color:#e9d7b0;font-size:12px}
+#snd{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));width:38px;height:38px;border:0;background:none;color:#a08c68;opacity:.55;cursor:pointer;z-index:8}
+#title{position:absolute;left:0;right:0;top:0;z-index:7;margin:0;padding:max(15px,calc(env(safe-area-inset-top) + 6px)) 50px 16px;text-align:center;font:700 17px/22px var(--type);letter-spacing:.06em;color:#f0dfb8;text-shadow:0 1px 6px #000;background:linear-gradient(#050403 55%,rgba(5,4,3,0));pointer-events:none;transition:opacity .5s}
+#title.off{opacity:0}
+#snd svg{width:20px;height:20px}
+#snd.off .w{display:none}
+
+/* the all-set card: an airmail border in the page's own red and navy */
+#done{position:absolute;z-index:2;left:9%;width:82%;bottom:calc(var(--W)*.04);padding:calc(var(--W)*.022);border-radius:3px;opacity:0;transform:translateY(16px);
+  transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1);box-shadow:0 18px 40px rgba(0,0,0,.7);
+  background:repeating-linear-gradient(-45deg,#8a2f1f 0 10px,#f3dfb2 10px 20px,#26375c 20px 30px,#f3dfb2 30px 40px)}
+#done.on{opacity:1;transform:none}
+#done[hidden]{display:none}
+#done>div{background:linear-gradient(170deg,#ffeac0,#f7d9a2);padding:1.25em .8em 1.05em;text-align:center;font:700 calc(var(--W)*.04)/1.45 var(--type);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(60,38,15,.22),inset 0 0 0 4px #ffeac0,inset 0 0 0 5px rgba(60,38,15,.18)}
+#done b{display:block;font-size:1.3em;margin-bottom:.45em}
+#done p{margin:.7em 0 0}
+#done i{display:block;font-style:normal;margin-top:.7em;text-align:right;padding-right:1.6em}
+/* the outbox */
+#desk{position:absolute;left:0;right:0;top:0;height:calc(var(--feedH) - var(--lh)*9.3 - 24px);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .7s,transform .6s cubic-bezier(.4,0,.2,1);transform-origin:50% 0;pointer-events:none}
+#desk.on{opacity:1}
+.tray{position:relative;container-type:inline-size;height:min(236px,calc(100% - 46px));aspect-ratio:1.36;border-radius:7px;background:radial-gradient(90% 90% at 50% 60%,#3a281a,#1a110a);
+  box-shadow:inset 0 0 0 6px #4a3320,inset 0 0 0 7px #120b06,inset 0 0 30px 8px rgba(0,0,0,.7),0 22px 44px rgba(0,0,0,.75)}
+.tray::before{content:"";position:absolute;inset:-6%;z-index:5;pointer-events:none;background:radial-gradient(75% 75% at 50% 55%,transparent 45%,rgba(5,3,1,.32) 100%)}
+.tray::after{content:"OUTGOING · DEC 18";position:absolute;z-index:6;left:50%;bottom:-10px;transform:translateX(-50%);white-space:nowrap;
+  font:700 8px/1 var(--type);letter-spacing:.2em;color:#2a1d0c;padding:5px 10px;border-radius:2px;
+  background:linear-gradient(#d7b676,#8f6f38);box-shadow:0 2px 5px rgba(0,0,0,.6)}
+.mini{position:absolute;left:15.5%;top:13%;width:69%;font-size:calc(69cqw/20.6);aspect-ratio:1.32;box-shadow:0 3px 8px rgba(0,0,0,.55)}
+.mini .a{position:absolute;left:5.2em;top:6.3em;line-height:1.36;white-space:nowrap}
+.mini .a div{overflow:hidden;text-overflow:ellipsis}
+.mini .a u{display:block;height:.36em;margin:.62em 0;border-radius:1px;background:rgba(43,32,23,.5);text-decoration:none}
+.mini.me{transform:translateY(-190%) rotate(9deg) scale(1.12);opacity:0;transition:transform .5s cubic-bezier(.55,0,.85,.6),opacity .15s}
+.mini.me.land{transform:rotate(-2.5deg);opacity:1}
+
+@media (prefers-reduced-motion:reduce){#scene,#env,.mini.me,#dark{transition-duration:.01s}#cta.glow,#cta.beacon{animation:none}}
+</style>
+</head>
+<body>
+<main id="stage">
+    <p class="vh">Once a month, I type a real letter. Yes, a real letter in the mail. It's free. Next one mails December 18.</p>
+
+  <div id="scene">
+    <div id="desk" aria-hidden="true"><div class="tray" id="tray"></div></div>
+
+    <div id="feed">
+      <div class="sheet" id="sheet"><div class="lines" id="lines" aria-hidden="true"></div><span class="ln" id="probe">MMMMMMMMMM</span></div>
+
+      <form id="env" class="face" novalidate hidden autocomplete="on" aria-label="Address the envelope to yourself">
+        <div class="ret">Wade Sellers<br>PO Box 387<br>New York, NY 10150</div>
+        <div class="stamp" aria-hidden="true"><i></i><b>FOREVER</b></div>
+        <div class="addr">
+          <input name="name" aria-label="Your name" placeholder="Your name" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
+          <input name="street" aria-label="Street address" placeholder="Street address" autocomplete="address-line1" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
+          <input name="unit" aria-label="Apartment or unit, if any" placeholder="Apt, if any" autocomplete="address-line2" autocorrect="off" spellcheck="false" enterkeyhint="next">
+          <div class="row">
+            <input name="city" aria-label="City" placeholder="City" autocomplete="address-level2" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
+            <input class="st" name="state" aria-label="State" placeholder="State" autocomplete="address-level1" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next">
+            <input class="zip" name="zip" aria-label="ZIP or postal code" placeholder="ZIP" autocomplete="postal-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10" enterkeyhint="next">
+          </div>
+          <input name="country" aria-label="Country, if outside the United States" placeholder="Country, if not the US" autocomplete="country-name" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="done">
+        </div>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </form>
+
+      <div id="done" role="status" hidden><div>
+        <b>You're all set.</b>
+        Your letter mails<br><span id="doneWhen"></span>
+        <p id="doneMail">Check your email. I just<br>reached out to say hi.</p>
+        <i>Wade</i>
+      </div></div>
+
+      <div id="lamp"></div>
+    </div>
+
+    <div id="mach"><img id="machine" src="machine.webp" alt="An old black typewriter under a lamp" width="1440" height="938" draggable="false"><div id="keyfx"></div></div>
+    <div id="bar"></div>
+    <img id="guide" src="guide.webp" alt="" width="256" height="128">
+    <div id="act">
+      <button id="cta" type="button" hidden>Send me one</button>
+      <div id="note" role="status"></div>
+    </div>
+    <div id="dark"></div>
+  </div>
+
+  <div id="strip"></div>
+
+  <h1 id="title">Get Wade's Letter</h1>
+
+  <button id="snd" type="button" aria-label="Sound on or off" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path class="w" d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>
+  </button>
+</main>
+
+<script>
+(()=>{
+  const $=s=>document.querySelector(s);
+  const stage=$('#stage'),scene=$('#scene'),feed=$('#feed'),sheet=$('#sheet'),lines=$('#lines'),probe=$('#probe'),env=$('#env'),cta=$('#cta'),note=$('#note'),
+        bar=$('#bar'),desk=$('#desk'),tray=$('#tray'),mach=$('#mach'),keyfx=$('#keyfx'),dark=$('#dark'),sndBtn=$('#snd');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,20):ms));
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const MAIL_DAY='December 18';
+  let state='dark',tStart=0;
+
+  /* ---------- size: one fixed height, so a keyboard never squeezes the scene ---------- */
+  let W=0,H=0,cw=9,lh=23;
+  const paper={col:0,row:0,in:false};
+  const PRINT=14,TOPM=1.6;                     // the print line sits 14px above the platen; 1.6 lines of top margin
+  function size(){
+    H=innerHeight;stage.style.setProperty('--H',H+'px');
+    W=stage.offsetWidth;lh=W*.062;cw=probe.getBoundingClientRect().width/10||W*.0252;
+    tray.style.fontSize=(tray.offsetWidth*.69/20.6)+'px';
+    if(paper.in)setPaper(0);
+    if(state==='address')lift();
+  }
+  let lastW=innerWidth;
+  addEventListener('resize',()=>{const typing=document.activeElement&&document.activeElement.tagName==='INPUT';if(innerWidth!==lastW||!typing){lastW=innerWidth;size();}});
+  addEventListener('orientationchange',()=>setTimeout(size,250));
+
+  /* ---------- sound: built in the browser, nothing to download ---------- */
+  let ac=null,master=null,nbuf=null,soundOn=true;
+  function unlock(){
+    if(!ac){
+      try{
+        ac=new (window.AudioContext||window.webkitAudioContext)();
+        master=ac.createGain();master.gain.value=.5;const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.08;master.connect(lim).connect(ac.destination);
+        nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+        const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      }catch(e){ac=null;}
+    }
+    if(ac&&ac.state==='suspended')ac.resume();
+    if(ac&&SET&&!keyBufs.asked){keyBufs.asked=true;                       // the recorded keys (snd/CREDITS.txt)
+      SET.files.forEach(n=>fetch('snd/'+n+'.wav').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>keyBufs.push(buf)).catch(()=>{}));}
+  }
+  // ?keys=hermes (default: single strikes from a real Hermes 3000) | lettera (an Olivetti Lettera 22) | thunk ( real typewriter keys, pitched down and muffled) | soft (a low, quiet thock) | clack (the bright original) | synth (built in code)
+  const SETS={hermes:{files:['h1','h2','h3','h4','h5','h6'],rate:[.97,1.04],lp:0,g:.75},lettera:{files:['l1','l2','l3','l4','l5','l6'],rate:[.97,1.04],lp:0,g:.6},thunk:{files:['k1','k2','k3'],rate:[.76,.88],lp:3000,g:1.15},soft:{files:['s1','s2','s3','s4'],rate:[.9,1.05],lp:0,g:1.1},clack:{files:['k1','k2','k3'],rate:[.96,1.05],lp:0,g:.5}};
+  const SET=SETS[new URLSearchParams(location.search).get('keys')||'hermes'];
+  const keyBufs=[];
+  ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
+  const live=()=>ac&&soundOn&&ac.state!=='closed';
+  // The same recipes as the Mac app's Underwood No. 5 (Sources/Core/Synth.swift in lamp-typewriter):
+  // burst = white noise through a band-pass, thump = a sine gliding down, tone = a bell partial.
+  const out=pan=>{if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;p.connect(master);return p;}return master;};
+  function burst(t,f,q,d,g,pan){
+    const s=ac.createBufferSource();s.buffer=nbuf;s.loop=true;
+    const fl=ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;
+    const a=ac.createGain();a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.0012);a.gain.exponentialRampToValueAtTime(.0008,t+d);
+    s.connect(fl).connect(a).connect(out(pan));s.start(t,Math.random()*.9);s.stop(t+d+.02);
+  }
+  function thump(t,f0,f1,d,g,pan){
+    const o=ac.createOscillator();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);
+    const a=ac.createGain();a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.002);a.gain.exponentialRampToValueAtTime(.0008,t+d);
+    o.connect(a).connect(out(pan));o.start(t);o.stop(t+d+.02);
+  }
+  function tone(t,f,d,g,pan){
+    const o=ac.createOscillator();o.frequency.value=f;
+    const a=ac.createGain();a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.002);a.gain.exponentialRampToValueAtTime(.0005,t+d);
+    o.connect(a).connect(out(pan));o.start(t);o.stop(t+d+.05);
+  }
+  const snd={
+    strike(){if(!live())return;const t=ac.currentTime,v=rnd(.92,1.08),pan=rnd(-.5,.5),s=t+.036;
+      if(SET&&keyBufs.length){
+        const b=ac.createBufferSource();b.buffer=keyBufs[Math.floor(Math.random()*keyBufs.length)];b.playbackRate.value=rnd(SET.rate[0],SET.rate[1]);
+        const g=ac.createGain();g.gain.value=SET.g*rnd(.8,1);let n=b;
+        if(SET.lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=SET.lp;f.Q.value=.5;n=b.connect(f);}
+        n.connect(g).connect(out(pan));b.start(t);return;
+      }
+      burst(t,5200,1.5,.008,.28,pan*.3);                                                   // the key lever
+      burst(s,2500*v,1.1,.04,.95*rnd(.85,1.05),pan);burst(s,850*v,.8,.065,.7*rnd(.85,1.05),pan);thump(s,170*v,68,.095,.95,pan);},   // the slug, and the platen taking it
+    space(){if(!live())return;const t=ac.currentTime;burst(t,700,.8,.05,.5);thump(t,120,62,.08,.7);},
+    back(){if(!live())return;const t=ac.currentTime;burst(t,1500,1.2,.02,.4);thump(t,150,90,.04,.4);},
+    click(last){if(!live())return;const t=ac.currentTime;                                 // the platen knob, one detent
+      burst(t,2300*rnd(.95,1.05),2.8,.012,last?.34:.27,-.55);burst(t+.006,1500,.7,.05,.05,-.2);thump(t,185,115,.03,last?.16:.11,-.55);},
+    ret(col){if(!live())return .2;const t=ac.currentTime;col=col||8;                      // line feed, the carriage running back, the stop
+      for(let i=0;i<3;i++)burst(t+i*.028,2100,2.5,.014,.32,-.5);
+      const n=Math.max(4,Math.round(col/2.5)),span=.1+col*.0055;
+      for(let i=0;i<n;i++){const p=i/n;burst(t+.07+span*p,3300*(.8+p*.5),3,.011,.5*(.5+p*.5),.6-p*1.2);}
+      thump(t+.09+span,115,50,.13,.9,-.6);burst(t+.09+span,900,.8,.05,.5,-.6);},
+    bell(g){if(!live())return;const t=ac.currentTime+.02;g=g||1;
+      [2350,5120,7900].forEach((f,i)=>tone(t,f,1.5/(1+i*.7),.3*g/(1+i),.35));burst(t,6000,3,.01,.2*g,.35);},
+    slide(){if(!live())return;const t=ac.currentTime,len=.55;                             // paper rasping out past the bail, the platen spinning free
+      for(let i=0;i<34;i++){const p=i/33;burst(t+len*p+rnd(-.004,.004),rnd(1500,3800),.7,rnd(.025,.045),.085*(Math.sin(p*Math.PI)*.8+.2),-.15+p*.3);}
+      let c=t+.02;for(let i=0;i<12;i++){const p=i/11;burst(c,2100*rnd(.94,1.06),2.5,.01,.17*(.6+.4*Math.sin(p*Math.PI)),-.5);c+=(len-.04)/12*(1.5-Math.sin(p*Math.PI));}
+      burst(t+len,950,.8,.045,.22);thump(t+len,210,95,.05,.22);},
+    drop(){if(!live())return;const t=ac.currentTime;burst(t,650,.6,.07,.16);burst(t+.004,2900,.8,.03,.06);thump(t,150,75,.06,.16);},   // a sheet landing behind the platen
+    lamp(){if(!live())return;const t=ac.currentTime;burst(t,3200,3,.012,.5);thump(t,220,120,.04,.3);burst(t+.07,2600,3,.012,.35);},     // a switch
+    thud(){if(!live())return;const t=ac.currentTime;thump(t,150,75,.09,.55);burst(t,650,.6,.08,.35);burst(t+.004,2900,.8,.03,.1);}
+  };
+  sndBtn.addEventListener('click',e=>{e.stopPropagation();soundOn=!soundOn;sndBtn.classList.toggle('off',!soundOn);sndBtn.setAttribute('aria-pressed',soundOn);if(soundOn){unlock();setTimeout(()=>snd.strike(),40);}});
+
+  /* ---------- the machine: typebar, keys, carriage ---------- */
+  // where each key sits in the picture, as a fraction of its width (the picture starts at the platen line, and so does #mach)
+  const KEYS={};[['234567890-',298,610],['qwertyuiop',323,697],['asdfghjkl;',347,783]].forEach(([r,x0,y])=>[...r].forEach((c,i)=>KEYS[c]=[(x0+88*i)/1440,y/1440]));
+  function strikeFx(ch){
+    if(reduce)return;
+    bar.animate([{opacity:.85,transform:`rotate(${rnd(-52,52)}deg)`},{opacity:0,transform:`rotate(${rnd(-52,52)}deg) scaleY(.6)`}],{duration:70,easing:'ease-out'});
+    const k=KEYS[String(ch).toLowerCase()];
+    if(k){keyfx.style.left=(k[0]*W)+'px';keyfx.style.top=(k[1]*W)+'px';keyfx.animate([{opacity:.95},{opacity:0}],{duration:150,easing:'ease-out'});}
+  }
+  function setPaper(dur,ease,x,y){
+    sheet.style.transition=dur?`transform ${dur}ms ${ease||'ease-out'}`:'none';
+    const tx=x!=null?x:-paper.col*cw, ty=y!=null?y:-((TOPM+paper.row+1)*lh+PRINT);
+    sheet.style.transform=`translate(${tx}px,${ty}px)`;
+  }
+  async function feedIn(tok){                 // a fresh sheet comes up from behind the platen
+    lines.textContent='';paper.col=0;paper.row=0;paper.in=true;
+    setPaper(0,null,0,0);sheet.getBoundingClientRect();snd.drop();await sleep(160);
+    const target=(TOPM+1)*lh+PRINT;
+    for(let k=1;k<=5;k++){if(tok.dead)return;setPaper(100,'ease-out',0,-target*k/5);snd.click(k===5);await sleep(105);}
+  }
+  async function type(text,tok,speed,cont){        // cont: carry on from the line already on the page
+    const rows=text.split('\n');
+    for(let i=0;i<rows.length;i++){
+      if(tok.dead)return;
+      const ln=document.createElement('div');ln.className='ln';lines.appendChild(ln);
+      if(i>0||cont){
+        const from=paper.col,far=from>0;paper.row++;paper.col=0;
+        if(far){const ms=Math.round((.09+.1+from*.0055)*1000);snd.ret(from);setPaper(ms,'cubic-bezier(.35,0,.35,1)');await sleep(ms+25);}
+        else{snd.click();setPaper(80);await sleep(95);}
+      }
+      const ring=rows[i].length>=17;
+      for(let j=0;j<rows[i].length;j++){
+        if(tok.dead)return;
+        const ch=rows[i][j];
+        if(ch===' '){ln.appendChild(document.createTextNode(' '));snd.space();}
+        else{
+          const s=document.createElement('span');s.textContent=ch;
+          s.style.opacity=rnd(.74,1).toFixed(2);s.style.transform=`translateY(${rnd(-.6,.6).toFixed(2)}px)`;
+          ln.appendChild(s);snd.strike();strikeFx(ch);
+        }
+        paper.col++;setPaper(26,'linear');
+        if(ring&&j===rows[i].length-4)snd.bell(.45);
+        await sleep(speed+rnd(0,18)+(/[.,]/.test(ch)?90:0));
+      }
+    }
+  }
+  const settle=()=>setPaper(420,'cubic-bezier(.3,0,.2,1)',-W*.24);      // rest the carriage so the page sits in the middle
+
+  /* ---------- 1: lamp on, the pitch ---------- */
+  const DAYS=Math.ceil((new Date(2026,11,18)-new Date().setHours(0,0,0,0))/864e5);
+  const WHEN=DAYS>1?'out in '+DAYS+' days.':DAYS===1?'out tomorrow.':DAYS===0?'out today.':'out soon.';
+  const PITCH="Once a month, I\ntype a real letter.\n\nYes, a real letter\nin the mail.\n\nIt's free.\n\nNext one mailing\n"+WHEN;
+  const EMAIL_ON=true;                           // true once the Sheet's script is sending the confirmation email
+  if(!EMAIL_ON)$('#doneMail').innerHTML="I'll email you soon<br>to say hi.";
+  const pitchTok={dead:false};
+  $('#doneWhen').textContent=DAYS>1?'in '+DAYS+' days.':DAYS===1?'tomorrow.':DAYS===0?'today.':'soon.';
+  async function start(){
+    if(state!=='dark')return;
+    state='pitch';tStart=performance.now();
+    snd.lamp();dark.classList.add('lit');
+    await sleep(380);
+    await feedIn(pitchTok);
+    const cut=PITCH.indexOf("\n\nIt's free.");          // the button comes in after the second sentence, not at the very end
+    await type(PITCH.slice(0,cut),pitchTok,15);
+    if(!pitchTok.dead){cta.hidden=false;cta.classList.add('glow');cta.animate([{opacity:0},{opacity:1}],{duration:600,easing:'ease-out'});}
+    await type(PITCH.slice(cut+1),pitchTok,15,true);
+    if(!pitchTok.dead)settle();
+  }
+  setTimeout(start,350);                                  // it just begins; sound joins in at the first touch
+
+  /* ---------- 2: the envelope ---------- */
+  const ENV_TOP=54;                             // the envelope rides up near the top of the screen, clear of any keyboard
+  function lift(){const s=Math.max(0,feed.offsetHeight-env.offsetHeight-ENV_TOP);scene.style.transform=s?`translateY(${-s}px)`:'';}
+  async function join(){
+    if(state!=='pitch'||performance.now()-tStart<600)return;
+    state='busy';pitchTok.dead=true;cta.disabled=true;cta.classList.remove('glow');note.textContent='';
+    snd.slide();
+    const m=new DOMMatrixReadOnly(getComputedStyle(sheet).transform);
+    setPaper(600,'cubic-bezier(.5,0,.3,1)',m.m41,-(feed.offsetHeight+sheet.offsetHeight+30));paper.in=false;
+    await sleep(560);
+    env.hidden=false;env.getBoundingClientRect();
+    for(const k of [80,58,36,16,0]){env.style.transform=`translateY(${k}%)`;snd.click();await sleep(110);}
+    state='address';lift();
+    cta.hidden=false;cta.textContent='Mail it';cta.disabled=false;cta.classList.add('dim');
+    note.className='';note.textContent='';
+  }
+  mach.addEventListener('click',join);
+  sheet.addEventListener('click',join);
+
+  const ST={alabama:'AL',alaska:'AK',arizona:'AZ',arkansas:'AR',california:'CA',colorado:'CO',connecticut:'CT',delaware:'DE','district of columbia':'DC',florida:'FL',georgia:'GA',hawaii:'HI',idaho:'ID',illinois:'IL',indiana:'IN',iowa:'IA',kansas:'KS',kentucky:'KY',louisiana:'LA',maine:'ME',maryland:'MD',massachusetts:'MA',michigan:'MI',minnesota:'MN',mississippi:'MS',missouri:'MO',montana:'MT',nebraska:'NE',nevada:'NV','new hampshire':'NH','new jersey':'NJ','new mexico':'NM','new york':'NY','north carolina':'NC','north dakota':'ND',ohio:'OH',oklahoma:'OK',oregon:'OR',pennsylvania:'PA','rhode island':'RI','south carolina':'SC','south dakota':'SD',tennessee:'TN',texas:'TX',utah:'UT',vermont:'VT',virginia:'VA',washington:'WA','west virginia':'WV',wisconsin:'WI',wyoming:'WY','puerto rico':'PR'};
+  const CODES=new Set(Object.values(ST));
+  const stateCode=v=>{v=String(v).trim().replace(/\./g,'');const u=v.toUpperCase();return v.length===2?(CODES.has(u)?u:''):(ST[v.toLowerCase()]||'');};
+  const F=n=>env.elements[n];
+  const fields=['name','street','unit','city','state','zip','country'].map(F);
+  const isUS=c=>!c||/^(u\.?s\.?(a\.?)?|united states( of america)?|america)$/i.test(c);
+  const clean=v=>v.trim().replace(/\s+/g,' ');
+  function read(){const d={};fields.forEach(f=>d[f.name]=clean(f.value));if(isUS(d.country)){d.country='';d.state=stateCode(d.state);}return d;}
+  function problems(d){
+    const bad=[];
+    if(d.name.length<2)bad.push(['name','your name']);
+    if(d.street.length<4)bad.push(['street','your street address']);
+    if(d.city.length<2)bad.push(['city','your city']);
+    if(d.country)return bad;                       // abroad: regions and postal codes vary too much to police
+    if(!d.state)bad.push(['state','your state']);
+    if(!/^\d{5}(-\d{4})?$/.test(d.zip))bad.push(['zip','your ZIP code']);
+    return bad;
+  }
+  // a whole address dropped into the street line (autofill, paste): work out which part goes where
+  function split(v){
+    const m=clean(v).match(/^(.+?),\s*(?:(.+?),\s*)?([^,\d]+?),\s*([A-Za-z. ]+?)\s+(\d{5}(?:-\d{4})?)(?:,.*)?$/);
+    if(!m||!stateCode(m[4]))return null;
+    return {street:m[1],unit:m[2]||'',city:m[3],state:stateCode(m[4]),zip:m[5]};
+  }
+  let ready=false;
+  function check(){
+    const ok=!problems(read()).length;
+    if(ok&&!ready&&note.className==='err'){note.className='';note.textContent='';}
+    ready=ok;if(ok)fields.forEach(f=>f.classList.remove('bad'));if(state==='address')cta.classList.toggle('dim',!ok);
+    return ok;
+  }
+  // Anything that lands in a field all at once (autofill, paste, a suggestion) is taken back and typed in, a letter at a time.
+  const shown={};fields.forEach(f=>shown[f.name]='');     // what the page itself last left in each field
+  let want={},typing=false,stop=false;
+  const prefix=(a,b)=>{let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return a.slice(0,i);};
+  const TYPED=/^(insertText|insertCompositionText|deleteContent)/;
+  function fillWith(f,val){
+    const parts=f.name==='street'?split(val):null;
+    if(parts){for(const k in parts)if(parts[k])want[k]=parts[k];}
+    else want[f.name]=f.name==='state'&&val.trim().length>2&&stateCode(val)?stateCode(val):val;
+    f.value=shown[f.name]=prefix(shown[f.name],want[f.name]);
+    run();
+  }
+  async function run(){
+    if(typing)return;typing=true;stop=false;let n=0;
+    while(!stop){
+      const f=fields.find(f=>want[f.name]!=null&&want[f.name]!==shown[f.name]);
+      if(!f)break;
+      if(n++){snd.ret(6);await sleep(420);if(stop)break;}
+      let cur=prefix(shown[f.name],want[f.name]);f.value=shown[f.name]=cur;
+      while(!stop){
+        const to=want[f.name];if(to==null||cur===to)break;
+        if(!to.startsWith(cur)){cur=prefix(cur,to);f.value=shown[f.name]=cur;continue;}
+        const ch=to[cur.length];cur+=ch;f.value=shown[f.name]=cur;
+        if(ch===' ')snd.space();else{snd.strike();strikeFx(ch);}
+        await sleep(105+rnd(0,50));
+      }
+    }
+    const cut=stop;want={};typing=false;
+    const a=document.activeElement;
+    if(check()&&!cut&&a&&a.tagName==='INPUT')setTimeout(()=>{if(state==='address'&&!typing)a.blur();},400);   // everything is there: put the keyboard away so Mail it shows
+  }
+  function flush(keep){if(!typing)return;stop=true;fields.forEach(f=>{if(f!==keep&&want[f.name]!=null)f.value=want[f.name];shown[f.name]=f.value;});want={};}
+  // some browsers fill a form without telling the page at all: look for it
+  setInterval(()=>{if(state==='address')fields.forEach(f=>{if(Math.abs(f.value.length-shown[f.name].length)>1)fillWith(f,f.value);});},250);
+  // a long name, street or city shrinks to fit its line once the cursor leaves it (full size while typing, so iPhones don't zoom in)
+  const fitKey=new Map();
+  function fitField(f){
+    const on=document.activeElement===f,k=on+'|'+f.value+'|'+f.clientWidth;if(fitKey.get(f)===k)return;fitKey.set(f,k);
+    f.style.fontSize='';if(on)return;
+    let s=parseFloat(getComputedStyle(f).fontSize);while(f.scrollWidth>f.clientWidth+1&&s>9){s-=.5;f.style.fontSize=s+'px';}
+  }
+  setInterval(()=>{if(state==='address')fields.forEach(fitField);},200);
+  fields.forEach((f,i)=>{
+    f.addEventListener('input',e=>{
+      f.classList.remove('bad');
+      const grew=f.value.length-shown[f.name].length;
+      if(!(TYPED.test(e.inputType||'')&&Math.abs(grew)<=1)){fillWith(f,f.value);return;}     // not a keystroke: type it in
+      flush(f);                                                                                // they started typing: leave the rest filled in
+      if(grew<0)snd.back();else if(e.data===' ')snd.space();else{snd.strike();strikeFx(e.data?e.data.slice(-1):'');}
+      shown[f.name]=f.value;
+      const ok=check();
+      if(f.name==='zip'&&ok&&/^\d{5}$/.test(f.value)&&document.activeElement===f)setTimeout(()=>{if(state==='address')f.blur();},350);   // put the keyboard away so Mail it shows
+    });
+    f.addEventListener('change',()=>{if(typing)return;if(f.name==='state'){const c=stateCode(f.value);if(c){f.value=c;shown.state=c;}}check();});
+    f.addEventListener('keydown',e=>{
+      if(e.key!=='Enter')return;e.preventDefault();
+      if(i===fields.length-1){f.blur();mail();}else{snd.ret(6);fields[i+1].focus();}
+    });
+  });
+  env.addEventListener('submit',e=>{e.preventDefault();mail();});
+  stage.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'&&e.target.tagName!=='INPUT'&&!e.target.closest('#cta'))a.blur();});
+
+  const ENDPOINT='https://script.google.com/macros/s/AKfycbwXrKlcSs1dzZ0eTj3VCfr0GgRWjzaT3coU8lrCi87PldgB9riKdmT2GLB1zxfFydf-/exec';
+  const LIVE=/^(www\.)?wadesellers\.com$/.test(location.hostname);   // previews and local copies never write to the list
+  const ref=new URLSearchParams(location.search).get('ref')||'';
+  if(!LIVE){const b=document.createElement('div');b.textContent='preview 16';b.style.cssText='position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));z-index:9;font:10px/1 monospace;color:#6f6048;pointer-events:none';stage.appendChild(b);}   // so a stale copy is easy to spot
+  function keep(data){
+    const row={kind:'signups',...data,ref,at:new Date().toISOString(),page:location.pathname};
+    if(/^0/.test(row.zip||''))row.zip="'"+row.zip;       // keeps the Sheet from dropping a ZIP's leading zero
+    if(!LIVE)return Promise.resolve('preview');
+    return fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(row)}).then(()=>'sent').catch(()=>{
+      try{const a=JSON.parse(localStorage.getItem('letter-unsent')||'[]');a.push(row);localStorage.setItem('letter-unsent',JSON.stringify(a));}catch(e){}
+      return 'local';
+    });
+  }
+
+  // a small envelope for the tray: the same face as the big one, with the address typed on (or stand-in lines)
+  function miniEnvelope(d){
+    const m=document.createElement('div');m.className='mini face';
+    m.innerHTML='<div class="ret">Wade Sellers<br>PO Box 387<br>New York, NY 10150</div><div class="stamp"><i></i><b>FOREVER</b></div>';
+    const a=document.createElement('div');a.className='a';
+    if(d){
+      const one=d.street+(d.unit?', '+d.unit:'');
+      const rows=[d.name].concat(one.length<=28?[one]:[d.street,d.unit]).concat(d.city+(d.state?', '+d.state:'')+(d.zip?' '+d.zip:'')).concat(d.country?[d.country.toUpperCase()]:[]);
+      rows.forEach(t=>{const l=document.createElement('div');l.textContent=t;a.appendChild(l);});
+      m.fit=()=>{                                            // measure the typed lines and fit them inside the envelope
+        a.style.cssText='';
+        const w=a.offsetWidth/parseFloat(getComputedStyle(m).fontSize)||Math.max(...rows.map(r=>r.length))*.61;
+        let left=5.2,f=Math.min(1,(20.6-left-1.3)/w);
+        if(f<.85){left=2.4;f=Math.min(.85,(20.6-left-1.3)/w);}
+        f=Math.max(f,.5);
+        a.style.fontSize=f+'em';a.style.left=(left/f)+'em';a.style.top=((rows.length>4?5.4:rows.length>3?6.1:6.7)/f)+'em';a.style.maxWidth=((20.6-left-1.3)/f)+'em';
+      };
+    }else{
+      a.style.right='14%';[rnd(42,62),rnd(52,76),rnd(40,58)].forEach(w=>{const u=document.createElement('u');u.style.width=w+'%';a.appendChild(u);});
+    }
+    m.appendChild(a);return m;
+  }
+  [[-7,-4,3],[6,4,-3],[-4,-2,5],[7,3,2],[-5,2,-3],[3,-3,-1]].forEach(([rot,x,y])=>{   // the pile that's already waiting
+    const m=miniEnvelope(null);m.style.transform=`translate(${x}%,${y}%) rotate(${rot}deg)`;tray.appendChild(m);
+  });
+
+  /* ---------- 3: into the outbox ---------- */
+  async function mail(){
+    if(state!=='address')return;
+    flush();
+    const d=read(),bad=problems(d);
+    if(bad.length){
+      if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
+      bad.forEach(([n])=>F(n).classList.add('bad'));
+      note.className='err';note.textContent=(bad.length===1?'I need '+bad[0][1]+'.':'I need the rest of the address.')+(bad.some(b=>b[0]==='state'||b[0]==='zip')?' Outside the US? Add your country.':'');
+      env.classList.remove('shake');env.getBoundingClientRect();env.classList.add('shake');snd.back();
+      return;
+    }
+    state='busy';cta.disabled=true;cta.classList.remove('glow','dim');note.className='';note.textContent='';
+    if(document.activeElement)document.activeElement.blur();
+    F('state').value=d.state;fields.forEach(f=>f.readOnly=true);
+    if(!F('website').value)keep(d);
+
+    snd.bell();scene.style.transform='';await sleep(520);
+    for(const k of [-9,-18,-27]){env.style.transform=`translateY(${k}%)`;snd.click();await sleep(110);}
+    snd.slide();env.style.transition='transform .6s cubic-bezier(.5,0,.6,1)';env.style.transform=`translateY(${-(feed.offsetHeight+30)}px)`;
+    await sleep(600);
+    env.hidden=true;
+
+    const mine=miniEnvelope(d);mine.classList.add('me');tray.appendChild(mine);mine.fit();
+    $('#title').classList.add('off');desk.classList.add('on');await sleep(650);
+    mine.getBoundingClientRect();mine.classList.add('land');await sleep(470);snd.thud();
+    await sleep(450);
+
+    const tok={dead:false};
+    await feedIn(tok);
+    cta.hidden=true;note.textContent='';
+    const first=d.name.split(' ')[0];
+    // the email is part of signing up: it confirms the address and is how Wade says hello
+    await type("Got it"+(first.length<=10?", "+first:"")+".\n\nWhat's your email?\nI'll confirm your\naddress and say hi.",tok,24);
+    const from=paper.col;paper.row++;paper.col=0;snd.ret(from);setPaper(260,'cubic-bezier(.35,0,.35,1)');await sleep(290);
+    const row=document.createElement('div');row.className='ln mail';
+    row.innerHTML='<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="your email" aria-label="Your email">';
+    lines.appendChild(row);settle();
+    const email=row.firstChild;let sent=false,plen=0;
+    const good=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+    state='email';cta.hidden=false;cta.disabled=false;cta.classList.add('dim');cta.textContent='Finish';
+    note.className='';note.textContent='';
+    // lift the page before the keyboard arrives, so the line being typed stays in view
+    email.addEventListener('focus',()=>{const dy=email.getBoundingClientRect().bottom-H*.38;if(dy>0){scene.style.transition='none';scene.style.transform=`translateY(${-dy}px)`;scene.getBoundingClientRect();scene.style.transition='';}});
+    email.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==email)scene.style.transform='';},150));
+    email.addEventListener('input',e=>{
+      const l=email.value.length;if(l<plen)snd.back();else{snd.strike();strikeFx(e.data?e.data.slice(-1):'');}plen=l;
+      cta.classList.toggle('dim',!good());if(note.className==='err'){note.className='';note.textContent='';}
+    });
+    async function addEmail(){
+      if(sent)return;
+      if(!good()){note.className='err';note.textContent='That email looks off.';snd.back();return;}
+      sent=true;state='done';email.blur();email.readOnly=true;row.classList.add('done');scene.style.transform='';
+      cta.hidden=true;note.className='';note.textContent='';
+      if(!F('website').value)keep({...d,email:email.value.trim(),merge:1,mails:MAIL_DAY,about:'email added after signing up: same person as the row above'});
+      snd.bell(.6);await sleep(450);
+      // the page rolls out and the all-set card comes in
+      snd.slide();const m=new DOMMatrixReadOnly(getComputedStyle(sheet).transform);
+      setPaper(600,'cubic-bezier(.5,0,.3,1)',m.m41,-(feed.offsetHeight+sheet.offsetHeight+30));paper.in=false;
+      await sleep(520);
+      const card=$('#done');card.hidden=false;card.getBoundingClientRect();card.classList.add('on');
+    }
+    email.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addEmail();}});
+    mailEmail=addEmail;
+    setTimeout(()=>{try{email.focus({preventScroll:true});}catch(e){}},700);      // opens the keyboard where the phone allows it; iPhones wait for a tap
+  }
+  let mailEmail=null;
+  cta.addEventListener('click',()=>{if(state==='pitch')join();else if(state==='address')mail();else if(state==='email'&&mailEmail)mailEmail();});
+
+  size();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
+  addEventListener('load',size);
+})();
+</script>
+</body>
+</html>
