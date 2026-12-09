@@ -387,7 +387,7 @@ body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
   function lift(){const s=Math.max(0,feed.offsetHeight-env.offsetHeight-ENV_TOP);scene.style.transform=s?`translateY(${-s}px)`:'';}
   async function join(){
     if(state!=='pitch'||performance.now()-tStart<600)return;
-    state='busy';pitchTok.dead=true;cta.disabled=true;cta.classList.remove('glow');note.textContent='';
+    hit('2 wanted one');state='busy';pitchTok.dead=true;cta.disabled=true;cta.classList.remove('glow');note.textContent='';
     snd.slide();
     const m=new DOMMatrixReadOnly(getComputedStyle(sheet).transform);
     setPaper(600,'cubic-bezier(.5,0,.3,1)',m.m41,-(feed.offsetHeight+sheet.offsetHeight+30));paper.in=false;
@@ -498,6 +498,12 @@ body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
   const LIVE=/^(www\.)?wadesellers\.com$/.test(location.hostname);   // previews and local copies never write to the list
   const ref=new URLSearchParams(location.search).get('ref')||'';
   if(!LIVE){const b=document.createElement('div');b.textContent='preview 16';b.style.cssText='position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));z-index:9;font:10px/1 monospace;color:#6f6048;pointer-events:none';stage.appendChild(b);}   // so a stale copy is easy to spot
+  const seen={};
+  function hit(step){
+    if(!LIVE||seen[step])return;seen[step]=1;
+    try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({kind:'visits',at:new Date().toISOString(),ref:ref||'direct',step,page:location.pathname})}).catch(()=>{});}catch(e){}
+  }
+  hit('1 visited');
   function keep(data){
     const row={kind:'signups',...data,ref,at:new Date().toISOString(),page:location.pathname};
     if(/^0/.test(row.zip||''))row.zip="'"+row.zip;       // keeps the Sheet from dropping a ZIP's leading zero
@@ -557,6 +563,7 @@ body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
     await sleep(600);
     env.hidden=true;
 
+    hit('3 mailed envelope');
     const mine=miniEnvelope(d);mine.classList.add('me');tray.appendChild(mine);mine.fit();
     $('#title').classList.add('off');desk.classList.add('on');await sleep(650);
     mine.getBoundingClientRect();mine.classList.add('land');await sleep(470);snd.thud();
@@ -586,7 +593,7 @@ body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
     async function addEmail(){
       if(sent)return;
       if(!good()){note.className='err';note.textContent='That email looks off.';snd.back();return;}
-      sent=true;state='done';email.blur();email.readOnly=true;row.classList.add('done');scene.style.transform='';
+      hit('4 gave email');sent=true;state='done';email.blur();email.readOnly=true;row.classList.add('done');scene.style.transform='';
       cta.hidden=true;note.className='';note.textContent='';
       if(!F('website').value)keep({...d,email:email.value.trim(),merge:1,mails:MAIL_DAY,about:'email added after signing up: same person as the row above'});
       snd.bell(.6);await sleep(450);
