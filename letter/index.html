@@ -319,15 +319,23 @@ void main(){
 
   /* ---------- size: one fixed height, so a keyboard never squeezes the picture ---------- */
   let W=0,H=0,dpr=1,dirty=true;
-  function size(){
-    H=innerHeight;W=innerWidth;stage.style.setProperty('--H',H+'px');
+  // The page keeps the tallest height it has seen at this width. A keyboard takes a big bite out of the window and the
+  // page ignores that; only a small change (a browser bar sliding in or out) or a turn of the phone is followed.
+  let lastW=innerWidth,tallH=0;
+  function size(turned){
+    const h=innerHeight;
+    if(turned===true||innerWidth!==lastW||!tallH||h>tallH||h>=tallH-130){tallH=h;lastW=innerWidth;}
+    if(H===tallH&&W===innerWidth)return;
+    H=tallH;W=innerWidth;stage.style.setProperty('--H',H+'px');
     dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
     if(gl)gl.viewport(0,0,cv.width,cv.height);
     place();dirty=true;
   }
-  let lastW=innerWidth;
-  addEventListener('resize',()=>{const typing=document.activeElement&&document.activeElement.tagName==='INPUT';if(innerWidth!==lastW||!typing){lastW=innerWidth;size();}});
-  addEventListener('orientationchange',()=>setTimeout(size,250));
+  const resettle=()=>{size();try{scrollTo(0,0);}catch(e){}stage.scrollTop=0;};
+  addEventListener('resize',()=>size());
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>size());
+  addEventListener('orientationchange',()=>setTimeout(()=>size(true),250));
+  addEventListener('focusout',()=>{[60,350,800,1500].forEach(ms=>setTimeout(()=>{const a=document.activeElement;if(!a||a.tagName!=='INPUT')resettle();},ms));});   // the keyboard has gone: sit back where it was
   let envTop=0,envH=0;
   function place(){
     const ew=Math.min(W*.92,400);envH=ew/1.32;
