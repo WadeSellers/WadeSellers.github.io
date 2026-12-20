@@ -97,6 +97,8 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
 #email:focus{border-bottom:1px solid var(--red)}
 #email::placeholder{color:rgba(45,28,10,.5)}
 #done .paper{text-align:center}
+#done{transition:opacity .09s ease-out,transform .26s cubic-bezier(.2,1.5,.35,1)}
+#done:not(.on){transform:translate(-50%,0) rotate(-4deg) scale(1.7)}
 #done b{display:block;font-size:1.3em;margin-bottom:.3em}
 #done .sig{text-align:right;margin-top:.7em;padding-right:.6em}
 
@@ -143,10 +145,9 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
     <input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="your email">
   </div></div>
 
-  <div class="slip form" id="done" role="status" style="--y:.2;--r:1deg"><span class="tape l"></span><span class="tape r"></span><div class="paper">
+  <div class="slip form" id="done" role="status" style="--y:.1;--r:1deg"><span class="tape l"></span><span class="tape r"></span><div class="paper">
     <b>You're all set.</b>
-    <p>No schedule. Just keep an eye on your mailbox.</p>
-    <p id="doneMail">Check your email. I just reached out to say hi.</p>
+    <p id="doneMail">I just emailed you to say hi.</p>
     <p class="sig">Wade</p>
   </div></div>
 
@@ -435,6 +436,7 @@ void main(){
   stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0;});     // focus never drags the picture up
 
   /* ---------- the motion: scroll, swipe or keys run the film; left alone it rolls ---------- */
+  let doneAt=0;
   let state='film',pos=0,vel=0,seekTo=null,drag=null,lastIn=STILL?1e12:-1e9,ffJoin=false,mpos=0;
   const scrubbable=e=>(state==='film'||state==='ask')&&!(e.target.closest&&e.target.closest('button,form,.slip.form'));
   stage.addEventListener('wheel',e=>{
@@ -531,7 +533,8 @@ void main(){
       const m=Math.min(mpos,HOLD);                                              // it plays through once and holds on his thumbs-up; the grain and the weave keep it alive
       const i=clamp(Math.floor(m),0,MN-1);src=frameFor('m',i);key='m'+i;F=500+i;
       const d=mpos;if(d>-1.2&&d<2.2&&!reduce){burn=Math.exp(-(d-.4)*(d-.4)/.5);roll=d>=0&&d<1?.05:0;ls=91;}
-      dim=state==='mail'?0:.3;
+      dim=state==='email'?.3:0;
+      if(state==='done'&&!reduce){const e=(t-doneAt)/1000*3.2-1;if(e<2.2){burn=Math.max(burn,Math.exp(-(e-.4)*(e-.4)/.5));if(e>=0&&e<1)roll=.05;ls=37;}}     // a splice burns through, and he comes back bright
     }else{
       let p=pos;
       if(state!=='film'&&!reduce){const k=(t/1000*5)%16;p=END-2-(k<8?k:16-k);}          // the film holds on its last moments, rocking slowly
@@ -735,8 +738,9 @@ void main(){
       cta.classList.remove('on');note.className='';note.textContent='';
       if(!F('website').value)keep({...d,email:email.value.trim(),merge:1,about:'email added after signing up: same person as the row above'});
       snd.ret();await sleep(300);
-      ask.classList.remove('on');await sleep(260);
-      const dn=$('#done');dn.style.setProperty('--y',Math.max(.15,Math.min(.5,(.78*H-dn.offsetHeight)/H)).toFixed(3));dn.classList.add('on');snd.stamp();   // low, so his grin shows above it
+      ask.classList.remove('on');await sleep(200);
+      doneAt=performance.now();snd.splice();await sleep(380);                    // the burn, then the slip is slapped on above his thumbs-up
+      const dn=$('#done');dn.classList.add('on');snd.stamp();
     }
     email.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addEmail();}});
     mailEmail=addEmail;
