@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The home movie page prompt · Wade Sellers</title>
+<meta name="description" content="The prompt I used to build a sign-up page that plays like a home movie. Copy it and make your own.">
+<meta property="og:title" content="Build a page that plays like a home movie">
+<meta property="og:description" content="The prompt I used with Claude. Copy it and make your own.">
+<meta property="og:image" content="https://wadesellers.com/prompts/home-movie/still.png">
+<meta name="theme-color" content="#efe6d2">
+<style>
+:root{--paper:#efe6d2;--ink:#231f1a;--slip:#fbf7ec;--tape:rgba(242,214,120,.75)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Georgia,serif}
+main{max-width:680px;margin:0 auto;padding:40px 20px 80px}
+h1{font:900 clamp(30px,7vw,46px)/1.05 "Arial Black",Arial,sans-serif;margin:0 0 14px;letter-spacing:-.5px}
+.lede{font-size:19px;margin:0 0 26px}
+.still{width:100%;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:rotate(-1deg);display:block;margin:0 0 30px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 26px}
+button,.btn{font:800 17px "Arial Black",Arial,sans-serif;border:0;border-radius:999px;padding:14px 22px;cursor:pointer;text-decoration:none;display:inline-block}
+button{background:#ffd21f;color:#111}.btn{background:var(--ink);color:var(--paper)}
+.slip{position:relative;background:var(--slip);padding:30px 22px 26px;box-shadow:0 2px 0 rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.12);transform:rotate(.4deg)}
+.slip:before{content:"";position:absolute;top:-12px;left:50%;width:120px;height:26px;margin-left:-60px;background:var(--tape);transform:rotate(-2deg)}
+pre{margin:0;white-space:pre-wrap;font:15px/1.55 "Courier New",Courier,monospace}
+.foot{margin-top:34px;font-size:16px}a{color:inherit}
+.done{background:#9be38f}
+</style></head><body><main>
+<h1>Build a page that plays like a home movie</h1>
+<p class="lede">This is the prompt I used with Claude to make my letter sign-up page. You scroll and the film runs, right in front of you. Swap in your own footage and what you're offering, and make yours.</p>
+<a href="https://wadesellers.com/letter/?ref=prompt"><img class="still" src="still.png" alt="A frame from my home movie sign-up page"></a>
+<div class="row"><button id="copy">Copy the prompt</button><a class="btn" href="https://wadesellers.com/letter/?ref=prompt">See mine</a></div>
+<div class="slip"><pre id="p">Build me a one-page sign-up site that plays like a home movie.
+
+WHAT IT&#x27;S FOR
+[Say what people are signing up for, in one plain sentence. Mine: a real typed letter in the mail from me, free, whenever I write one.]
+
+THE FEEL
+- One real-world source, and everything follows it: a reel of 8 mm home movie on a projector. The screen is the film gate. Grain, a soft flicker, warm faded color, a slight gate weave, a hand-scratched leader at the start.
+- Nothing scrolls down the page. Scrolling or swiping runs the film forward and back, frame by frame, right in front of you. Left alone, it rolls forward by itself. A touch takes over, and letting go hands it back.
+- It should feel personal and a little magic, not like a website. No cards, no gradients, no neon, no dark mode.
+
+USE MY REAL FOOTAGE
+- I&#x27;ll give you my own videos and photos: [list them, e.g. me at my desk, my hands working, my pet, the thing I make, where I mail things from]. Use only these. Never generate a face or a voice.
+- Cut each clip into frames with ffmpeg (small JPEG or WebP frames, about 540 px wide), then play them on a canvas so scrolling can scrub them. Only the film treatment as a grade.
+- Load light: the first scene should be ready in well under a second on a phone, the rest streams in behind it.
+
+THE STORY (about 15 seconds to the ask, it has to keep moving)
+- Scene by scene, each one a real clip: the opener, me doing the thing, a close-up, a little life moment, the finished thing.
+- Words come in as typed paper slips taped over the film, a few words each, five slips at most. Write them like me, warm and short, and for a stranger who has never heard of me. Open with a hello and a question that makes them feel it.
+- The page speaks as me (&quot;I&quot;). Buttons speak as the visitor, so a button never says &quot;me&quot;.
+
+THE ASK
+- The film arrives at a real object where they sign up, drawn in the same film world. Mine is a kraft envelope they address to themselves. Pick the object that fits what I&#x27;m offering.
+- Only the fields I truly need. Autofill should work. Send the sign-up to [a Google Sheet through an Apps Script web app / my email tool]; tell me the exact steps to set that up.
+- After they sign up, it plays one last clip and holds on a happy frame with a short thank-you.
+
+SOUND
+- Projector hum and the real sound from my clips, off until the first tap. On iPhone, start sound only on a finished tap (pointerup or click), set navigator.audioSession.type = &#x27;playback&#x27; before creating the AudioContext so it plays with the silent switch on, and keep a small sound button.
+
+CHECK IT
+- Check every screen at phone, tablet and desktop sizes, portrait and landscape: no words over faces, nothing off screen, buttons reachable with a thumb.
+- Give me a preview link before anything goes live, then make the changes I ask for. Expect a few rounds: tell me what you changed in one line each time.
+</pre></div>
+<p class="foot">Made something with it? Tag me, I want to see it. <a href="https://www.instagram.com/wadesellers/">@wadesellers</a></p>
+</main><script>
+const b=document.getElementById('copy');b.onclick=async()=>{const t=document.getElementById('p').innerText;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}b.textContent='Copied';b.classList.add('done');setTimeout(()=>{b.textContent='Copy the prompt';b.classList.remove('done')},2500)};
+</script></body></html>
