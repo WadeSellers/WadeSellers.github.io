@@ -149,7 +149,7 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
 
   <div class="slip form" id="done" role="status" style="--y:.1;--r:1deg"><span class="tape l"></span><span class="tape r"></span><div class="paper">
     <b>You're in.</b>
-    <p id="doneMail">The next letter I send has your name on it. Thanks for letting me into your mailbox. That means a lot.</p>
+    <p id="doneMail">The next letter I send has your name on it. Thanks for saying yes to a little real mail. I can't wait to write you.</p>
     <p class="sig">Wade</p>
   </div></div>
 
@@ -584,7 +584,7 @@ void main(){
     env.hidden=false;env.getBoundingClientRect();place();
     snd.slide();env.classList.add('up');
     await sleep(520);
-    cta.textContent="That's me";cta.classList.add('on');check();hint.classList.add('on');
+    cta.textContent="Send it here";cta.classList.add('on');check();hint.classList.add('on');
     note.className='';note.textContent='';
   }
   cta.addEventListener('click',e=>{e.stopPropagation();if(state==='ask')openEnvelope();else if(state==='address')mail();else if(state==='email'&&mailEmail)mailEmail();});
