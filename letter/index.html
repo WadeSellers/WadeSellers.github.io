@@ -43,14 +43,14 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
 
 /* the quiet way in, there from the first real frame on */
 #go{position:absolute;left:50%;top:calc(var(--H)*.735);transform:translate(-50%,0) rotate(-1.2deg);border:0;cursor:pointer;
-  font:700 15px/1 var(--type);letter-spacing:.04em;color:var(--ink);background:var(--paper) var(--ptex,none) center/cover;padding:10px 14px 11px;clip-path:var(--cut2);
+  font:700 15px/1 var(--type);letter-spacing:.04em;white-space:nowrap;color:var(--ink);background:var(--paper) var(--ptex,none) center/cover;padding:10px 14px 11px;clip-path:var(--cut2);
   transition:opacity .3s;opacity:0;pointer-events:none}
 #go.on{opacity:.94;pointer-events:auto}
 #go span{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px}
 
 /* the main button: a rubber stamp in red ink */
 #cta{position:absolute;left:50%;top:0;transform:translate(-50%,0) rotate(-1.6deg);cursor:pointer;opacity:0;pointer-events:none;
-  font:700 19px/1 var(--type);letter-spacing:.13em;text-transform:uppercase;color:var(--red);background:var(--paper) var(--ptex,none) center/cover;
+  font:700 min(19px,4.4vw)/1 var(--type);letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;color:var(--red);background:var(--paper) var(--ptex,none) center/cover;
   border:3px solid var(--red);outline:1px solid var(--red);outline-offset:-7px;padding:15px 24px 14px;min-width:220px;transition:opacity .3s}
 #cta.on{opacity:1;pointer-events:auto}
 #cta.dim{opacity:.55}
@@ -59,6 +59,8 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
 @keyframes pulse{0%,100%{transform:translate(-50%,0) rotate(-1.6deg) scale(1)}50%{transform:translate(-50%,0) rotate(-1.6deg) scale(1.045)}}
 #note{position:absolute;left:8%;right:8%;top:0;text-align:center;font:700 14px/1.35 var(--type);color:#fff2dc;text-shadow:0 1px 3px #000,0 0 10px #000;pointer-events:none;min-height:18px}
 #note.err{color:#ffd2bd}
+#hint{position:absolute;left:8%;right:8%;top:0;text-align:center;font:700 17px/1.3 var(--type);color:#fff2dc;text-shadow:0 1px 3px #000,0 0 12px #000;pointer-events:none;opacity:0;transition:opacity .4s}
+#hint.on{opacity:1}
 
 /* the envelope: kraft paper, his return address, his face on the stamp */
 #env{position:absolute;left:50%;top:0;width:min(92vw,400px);aspect-ratio:1.32;font-size:calc(min(92vw,400px)/20.6);
@@ -111,13 +113,13 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
 <body>
 <main id="stage">
   <h1 class="vh">Get Wade's Letter</h1>
-  <p class="vh">I love writing letters. When I do, I want to write them to you. A real one, typed and stamped, in the mail. It's free. There's no schedule: it shows up when it shows up. Address the envelope to yourself and I'll send you one.</p>
+  <p class="vh">I love writing letters. When I do, I want to write them to you. A real one, typed and stamped, in the mail. It's free. There's no schedule: it shows up when it shows up. Put your address on the envelope and I'll mail you one.</p>
   <canvas id="film" aria-hidden="true"></canvas>
   <div id="slips" aria-hidden="true"></div>
 
-  <button id="go" type="button"><span>Send me one</span></button>
+  <button id="go" type="button"><span>Get a letter from Wade</span></button>
 
-  <form id="env" novalidate hidden autocomplete="on" aria-label="Address the envelope to yourself">
+  <form id="env" novalidate hidden autocomplete="on" aria-label="Where should I send it? Your address">
     <div class="ret" aria-hidden="true">Wade Sellers<br>PO Box 387<br>New York, NY 10150</div>
     <div class="stamp" aria-hidden="true"><img src="stamp.webp" alt=""><b>USA FOREVER</b></div>
     <svg class="pm" aria-hidden="true" viewBox="0 0 148 80"><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="40" cy="40" r="33"/><circle cx="40" cy="40" r="24"/>
@@ -151,7 +153,8 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
     <p class="sig">Wade</p>
   </div></div>
 
-  <button id="cta" type="button">Send me one</button>
+  <button id="cta" type="button">Get a letter from Wade</button>
+  <div id="hint" aria-hidden="true">Where should I send it?</div>
   <div id="note" role="status"></div>
 
   <button id="snd" type="button" aria-label="Sound on or off" aria-pressed="true">
@@ -162,7 +165,7 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
 <script>
 (()=>{
   const $=s=>document.querySelector(s);
-  const stage=$('#stage'),cv=$('#film'),slipsEl=$('#slips'),go=$('#go'),cta=$('#cta'),note=$('#note'),env=$('#env'),sndBtn=$('#snd');
+  const stage=$('#stage'),cv=$('#film'),slipsEl=$('#slips'),go=$('#go'),cta=$('#cta'),note=$('#note'),hint=$('#hint'),env=$('#env'),sndBtn=$('#snd');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const Q=new URLSearchParams(location.search);
   const STILL=Q.has('still');                       // for screenshots: nothing moves by itself
@@ -180,7 +183,7 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
     {id:'t',auto:1.5,y:.585,r:-1.4,title:1,text:"Get Wade's Letter"},
     {id:'w',fx:.3,auto:1.6,y:.585,r:1.1,text:"I love writing letters."},
     {id:'j',fx:.12,auto:1.6,y:.585,r:-.9,text:"When I do, I want to write them to you."},
-    {id:'k',auto:1.7,y:.165,r:.8,text:"A real one. In the mail. Free."},
+    {id:'k',auto:1.7,y:.165,r:.8,text:"A real letter, in your mailbox. Free."},
     {id:'p',fx:.35,auto:1.4,y:.165,r:-1.2,text:"No schedule. It shows up when it shows up."}
   ];
   let acc=0;SEGS.forEach((s,i)=>{s.i=i;if(s.id!=='L')s.n=R.n[s.id];s.a=acc;acc+=s.n;s.b=acc;});
@@ -340,7 +343,7 @@ void main(){
   function place(){
     const ew=Math.min(W*.92,400);envH=ew/1.32;
     envTop=Math.round(Math.max(H*(H<700?.13:.155),52));
-    env.style.top=envTop+'px';
+    env.style.top=envTop+'px';hint.style.top=Math.max(envTop-34,8)+'px';
     if(state==='address'||state==='busy'){cta.style.top=(envTop+envH+22)+'px';note.style.top=(envTop+envH+86)+'px';}
     else if(state==='email'){const a=$('#ask');cta.style.top=(a.offsetTop+a.offsetHeight+18)+'px';note.style.top=(a.offsetTop+a.offsetHeight+82)+'px';}
     else{cta.style.top=Math.round(H*.6)+'px';note.style.top=Math.round(H*.6+64)+'px';}
@@ -495,7 +498,7 @@ void main(){
 
   function toAsk(){
     if(ffJoin){ffJoin=false;openEnvelope();return;}
-    state='ask';place();cta.textContent='Send me one';cta.classList.add('on','pulse');cta.classList.remove('dim');go.classList.remove('on');
+    state='ask';place();cta.textContent='Get a letter from Wade';cta.classList.add('on','pulse');cta.classList.remove('dim');go.classList.remove('on');
   }
   function leaveAsk(){state='film';cta.classList.remove('on','pulse');}
 
@@ -581,7 +584,7 @@ void main(){
     env.hidden=false;env.getBoundingClientRect();place();
     snd.slide();env.classList.add('up');
     await sleep(520);
-    cta.textContent='Mail it';cta.classList.add('on');check();
+    cta.textContent="That's me";cta.classList.add('on');check();hint.classList.add('on');
     note.className='';note.textContent='';
   }
   cta.addEventListener('click',e=>{e.stopPropagation();if(state==='ask')openEnvelope();else if(state==='address')mail();else if(state==='email'&&mailEmail)mailEmail();});
@@ -715,7 +718,7 @@ void main(){
       env.classList.remove('shake');env.getBoundingClientRect();env.classList.add('shake');snd.key(.3,1);
       return;
     }
-    state='busy';cta.classList.remove('on','dim');note.className='';note.textContent='';
+    state='busy';cta.classList.remove('on','dim');hint.classList.remove('on');note.className='';note.textContent='';
     if(document.activeElement)document.activeElement.blur();
     F('state').value=d.state;fields.forEach(f=>f.readOnly=true);
     if(!F('website').value)keep(d);
