@@ -42,7 +42,7 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
 .slip.title .paper{font-size:clamp(28px,9.4vw,38px);line-height:1.08;text-align:center;padding:18px 14px 17px;letter-spacing:-.02em}
 
 /* the quiet way in, there from the first real frame on */
-#go{position:absolute;left:50%;top:calc(var(--H)*.735);transform:translate(-50%,0) rotate(-1.2deg);border:0;cursor:pointer;
+#go{position:absolute;left:50%;top:calc(var(--H)*.82);transform:translate(-50%,0) rotate(-1.2deg);border:0;cursor:pointer;
   font:700 15px/1 var(--type);letter-spacing:.04em;white-space:nowrap;color:var(--ink);background:var(--paper) var(--ptex,none) center/cover;padding:10px 14px 11px;clip-path:var(--cut2);
   transition:opacity .3s;opacity:0;pointer-events:none}
 #go.on{opacity:.94;pointer-events:auto}
@@ -63,7 +63,7 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
 #hint.on{opacity:1}
 
 /* the envelope: kraft paper, his return address, his face on the stamp */
-#env{position:absolute;left:50%;top:0;width:min(92vw,400px);aspect-ratio:1.32;font-size:calc(min(92vw,400px)/20.6);
+#env{position:absolute;left:50%;top:0;width:var(--ew,min(92vw,400px));aspect-ratio:1.32;--fs:calc(var(--ew,min(92vw,400px))/20.6);font-size:var(--fs);
   background:var(--kraft) var(--ktex,none) center/100% 100%;color:var(--ink);transform:translate(-50%,calc(var(--H) + 40px)) rotate(-7deg);
   transition:transform .75s cubic-bezier(.2,.85,.25,1);touch-action:manipulation;-webkit-user-select:text;user-select:text;cursor:auto}
 #env[hidden]{display:none}
@@ -79,7 +79,7 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
 .pm.on{opacity:.82;transform:rotate(-14deg) scale(1)}
 .addr{position:absolute;left:2.3em;right:1.1em;top:4.25em}
 .addr .row{display:flex;gap:.6em}
-.addr input{display:block;width:100%;min-width:0;height:2.12em;border:0;border-bottom:1px dashed rgba(45,28,10,.5);border-radius:0;background:transparent;outline:0;
+.addr input{display:block;width:100%;min-width:0;height:calc(var(--fs)*2.12);border:0;border-bottom:1px dashed rgba(45,28,10,.5);border-radius:0;background:transparent;outline:0;
   font:700 max(16px,1em)/1 var(--type);color:var(--ink);caret-color:var(--red);padding:.25em 1px 0;appearance:none;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
 .addr input::placeholder{color:rgba(45,28,10,.55);font-weight:700}
 .addr input:focus{border-bottom:1px solid var(--red)}
@@ -107,6 +107,7 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
 #snd{position:absolute;right:6px;top:max(6px,env(safe-area-inset-top));width:42px;height:42px;border:0;background:none;color:#f3e6cc;opacity:.7;cursor:pointer;z-index:5;filter:drop-shadow(0 1px 2px #000)}
 #snd svg{width:21px;height:21px}
 #snd.off .w{display:none}
+@media (max-height:500px) and (orientation:landscape){.slip{top:calc(var(--H)*var(--y)*.8)}#go{top:calc(var(--H) - 50px)}}   /* a phone on its side: the lower slips ride higher so the button clears them */
 @media (prefers-reduced-motion:reduce){.slip,#env,#env.gone,#cta,#go,.pm{transition:none}#cta.pulse{animation:none}}
 </style>
 </head>
@@ -341,7 +342,7 @@ void main(){
   addEventListener('focusout',()=>{[60,350,800,1500].forEach(ms=>setTimeout(()=>{const a=document.activeElement;if(!a||a.tagName!=='INPUT')resettle();},ms));});   // the keyboard has gone: sit back where it was
   let envTop=0,envH=0;
   function place(){
-    const ew=Math.min(W*.92,400);envH=ew/1.32;
+    const ew=Math.min(W*.92,400,(H-170)*1.32);envH=ew/1.32;env.style.setProperty('--ew',ew+'px');   // short screens: the envelope shrinks so its button stays on screen
     envTop=Math.round(Math.max(H*(H<700?.13:.155),52));
     env.style.top=envTop+'px';hint.style.top=Math.max(envTop-34,8)+'px';
     if(state==='address'||state==='busy'){cta.style.top=(envTop+envH+22)+'px';note.style.top=(envTop+envH+86)+'px';}
