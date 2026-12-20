@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <title>Wade's Letter</title>
-<meta name="description" content="A real letter in your mailbox once a month. Typed, stamped, free.">
+<meta name="description" content="I love writing letters. When I write one, I want to write it to you. Typed, stamped, free.">
 <meta property="og:title" content="Get Wade's Letter">
-<meta property="og:description" content="A real letter in your mailbox once a month. Typed, stamped, free.">
+<meta property="og:description" content="I love writing letters. When I write one, I want to write it to you. Typed, stamped, free.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wadesellers.com/letter/">
-<meta property="og:image" content="https://wadesellers.com/letter/og.png?v=4">
+<meta property="og:image" content="https://wadesellers.com/letter/og.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="An old black typewriter under a lamp with a sheet of paper that reads: Once a month, I type a real letter. It's free.">
+<meta property="og:image:alt" content="An old black typewriter under a lamp with a sheet of paper that reads: I love writing letters. When I do, I want to write them to you.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://wadesellers.com/letter/">
 <script>/* the letter lives at wadesellers.com/letter now; the old address forwards, keeping which link they came from */if(/(^|\.)mailboxmemoirs\.club$/.test(location.hostname))location.replace("https://wadesellers.com/letter/"+location.search);</script>
@@ -146,7 +146,7 @@ body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
 .tray{position:relative;container-type:inline-size;height:min(236px,calc(100% - 46px));aspect-ratio:1.36;border-radius:7px;background:radial-gradient(90% 90% at 50% 60%,#3a281a,#1a110a);
   box-shadow:inset 0 0 0 6px #4a3320,inset 0 0 0 7px #120b06,inset 0 0 30px 8px rgba(0,0,0,.7),0 22px 44px rgba(0,0,0,.75)}
 .tray::before{content:"";position:absolute;inset:-6%;z-index:5;pointer-events:none;background:radial-gradient(75% 75% at 50% 55%,transparent 45%,rgba(5,3,1,.32) 100%)}
-.tray::after{content:"OUTGOING · DEC 18";position:absolute;z-index:6;left:50%;bottom:-10px;transform:translateX(-50%);white-space:nowrap;
+.tray::after{content:"OUTGOING";position:absolute;z-index:6;left:50%;bottom:-10px;transform:translateX(-50%);white-space:nowrap;
   font:700 8px/1 var(--type);letter-spacing:.2em;color:#2a1d0c;padding:5px 10px;border-radius:2px;
   background:linear-gradient(#d7b676,#8f6f38);box-shadow:0 2px 5px rgba(0,0,0,.6)}
 .mini{position:absolute;left:15.5%;top:13%;width:69%;font-size:calc(69cqw/20.6);aspect-ratio:1.32;box-shadow:0 3px 8px rgba(0,0,0,.55)}
@@ -161,7 +161,7 @@ body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
 </head>
 <body>
 <main id="stage">
-    <p class="vh">Once a month, I type a real letter. Yes, a real letter in the mail. It's free. Next one mails December 18.</p>
+    <p class="vh">I love writing letters. When I do, I want to write them to you. A real one, in the mail. It's free. No schedule. It shows up when it shows up.</p>
 
   <div id="scene">
     <div id="desk" aria-hidden="true"><div class="tray" id="tray"></div></div>
@@ -188,7 +188,7 @@ body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
 
       <div id="done" role="status" hidden><div>
         <b>You're all set.</b>
-        Your letter mails<br><span id="doneWhen"></span>
+        No schedule.<br>Just keep an eye<br>on your mailbox.
         <p id="doneMail">Check your email. I just<br>reached out to say hi.</p>
         <i>Wade</i>
       </div></div>
@@ -223,7 +223,6 @@ body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,20):ms));
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const MAIL_DAY='December 18';
   let state='dark',tStart=0;
 
   /* ---------- size: one fixed height, so a keyboard never squeezes the scene ---------- */
@@ -361,13 +360,10 @@ body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
   const settle=()=>setPaper(420,'cubic-bezier(.3,0,.2,1)',-W*.24);      // rest the carriage so the page sits in the middle
 
   /* ---------- 1: lamp on, the pitch ---------- */
-  const DAYS=Math.ceil((new Date(2026,11,18)-new Date().setHours(0,0,0,0))/864e5);
-  const WHEN=DAYS>1?'out in '+DAYS+' days.':DAYS===1?'out tomorrow.':DAYS===0?'out today.':'out soon.';
-  const PITCH="Once a month, I\ntype a real letter.\n\nYes, a real letter\nin the mail.\n\nIt's free.\n\nNext one mailing\n"+WHEN;
+  const PITCH="I love writing\nletters.\n\nWhen I do, I want\nto write them\nto you.\n\nIt's free.\n\nNo schedule. It\nshows up when it\nshows up.";
   const EMAIL_ON=true;                           // true once the Sheet's script is sending the confirmation email
   if(!EMAIL_ON)$('#doneMail').innerHTML="I'll email you soon<br>to say hi.";
   const pitchTok={dead:false};
-  $('#doneWhen').textContent=DAYS>1?'in '+DAYS+' days.':DAYS===1?'tomorrow.':DAYS===0?'today.':'soon.';
   async function start(){
     if(state!=='dark')return;
     state='pitch';tStart=performance.now();
@@ -595,7 +591,7 @@ body{font-family:var(--type);color:#d9c7a4;-webkit-text-size-adjust:100%}
       if(!good()){note.className='err';note.textContent='That email looks off.';snd.back();return;}
       hit('4 gave email');sent=true;state='done';email.blur();email.readOnly=true;row.classList.add('done');scene.style.transform='';
       cta.hidden=true;note.className='';note.textContent='';
-      if(!F('website').value)keep({...d,email:email.value.trim(),merge:1,mails:MAIL_DAY,about:'email added after signing up: same person as the row above'});
+      if(!F('website').value)keep({...d,email:email.value.trim(),merge:1,about:'email added after signing up: same person as the row above'});
       snd.bell(.6);await sleep(450);
       // the page rolls out and the all-set card comes in
       snd.slide();const m=new DOMMatrixReadOnly(getComputedStyle(sheet).transform);
