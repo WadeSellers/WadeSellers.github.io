@@ -113,7 +113,7 @@ button.small2{font-size:15px;padding:11px 18px;background:var(--ink);color:var(-
   const Q=new URLSearchParams(location.search);
   const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   let API='https://lookbook.wadesellers.com';
-  if(LOCAL){try{if(Q.get('api'))sessionStorage.setItem('api',Q.get('api'));API=sessionStorage.getItem('api')||'http://localhost:8787';}catch(e){API='http://localhost:8787';}}   // local tests point at a local Worker
+  if(LOCAL){try{if(Q.get('api'))sessionStorage.setItem('api',Q.get('api'));API=sessionStorage.getItem('api')||'http://127.0.0.1:8788';}catch(e){API='http://127.0.0.1:8788';}}   // local tests point at a local Worker
   const ITEM='home-movie',KEY='home-movie-prompt';
 
   /* the demo */
