@@ -170,6 +170,14 @@ body{position:fixed;inset:0;font-family:var(--type);color:var(--ink);-webkit-tex
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const Q=new URLSearchParams(location.search);
   const STILL=Q.has('still');                       // for screenshots: nothing moves by itself
+  const DEMO=Q.has('demo');                         // the self-playing demo on the prompt page: watched, never touched, never sends anything
+  if(DEMO){                                         // every call off this site, and anything but a plain GET, is answered here and goes nowhere
+    const real=window.fetch.bind(window);
+    window.fetch=(u,o)=>{let same=false;try{same=new URL(typeof u==='string'?u:u.url,location.href).origin===location.origin;}catch(e){}
+      return same&&!(o&&o.method&&o.method!=='GET')?real(u,o):Promise.resolve(new Response(null,{status:204}));};
+    if(navigator.sendBeacon)navigator.sendBeacon=()=>true;
+    window.XMLHttpRequest=function(){throw new Error('demo');};
+  }
   const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,20):ms));
   const rnd=(a,b)=>a+Math.random()*(b-a);
   const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -684,9 +692,9 @@ void main(){
   stage.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.tagName==='INPUT'&&e.target.tagName!=='INPUT'&&!e.target.closest('#cta'))a.blur();});
 
   const ENDPOINT='https://script.google.com/macros/s/AKfycbwXrKlcSs1dzZ0eTj3VCfr0GgRWjzaT3coU8lrCi87PldgB9riKdmT2GLB1zxfFydf-/exec';
-  const LIVE=/^(www\.)?wadesellers\.com$/.test(location.hostname);   // previews and local copies never write to the list
+  const LIVE=!DEMO&&/^(www\.)?wadesellers\.com$/.test(location.hostname);   // previews and local copies never write to the list
   const ref=new URLSearchParams(location.search).get('ref')||'';
-  if(!LIVE){const b=document.createElement('div');b.textContent='preview 20';b.style.cssText='position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));z-index:9;font:10px/1 monospace;color:#d8c8a8;opacity:.7;pointer-events:none;text-shadow:0 1px 2px #000';stage.appendChild(b);}   // so a stale copy is easy to spot
+  if(!LIVE&&!DEMO){const b=document.createElement('div');b.textContent='preview 20';b.style.cssText='position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));z-index:9;font:10px/1 monospace;color:#d8c8a8;opacity:.7;pointer-events:none;text-shadow:0 1px 2px #000';stage.appendChild(b);}   // so a stale copy is easy to spot
   const seen={};
   function hit(step){
     if(!LIVE||seen[step])return;seen[step]=1;
@@ -759,7 +767,37 @@ void main(){
     }
     email.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addEmail();}});
     mailEmail=addEmail;
-    setTimeout(()=>{try{email.focus({preventScroll:true});}catch(e){}},500);      // opens the keyboard where the phone allows it; iPhones wait for a tap
+    if(!DEMO)setTimeout(()=>{try{email.focus({preventScroll:true});}catch(e){}},500);      // opens the keyboard where the phone allows it; iPhones wait for a tap
+  }
+
+  /* ---------- the demo: it plays itself through, with made-up details, then starts over ---------- */
+  if(DEMO){
+    sndBtn.hidden=true;                            // nobody can tap it in the demo
+    const tap=document.createElement('div');
+    tap.style.cssText='position:absolute;z-index:8;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,248,232,.38);border:1.5px solid rgba(255,248,232,.75);box-shadow:0 1px 6px rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:scale(1.4);transition:opacity .18s,transform .22s';
+    stage.appendChild(tap);
+    async function press(el){                      // a fingertip lands on the button, then lets go
+      const r=el.getBoundingClientRect(),q=stage.getBoundingClientRect();
+      tap.style.left=(r.left-q.left+r.width*.5)+'px';tap.style.top=(r.top-q.top+r.height*.55)+'px';
+      tap.style.opacity='1';tap.style.transform='scale(1)';await sleep(260);
+      tap.style.opacity='0';tap.style.transform='scale(1.4)';await sleep(120);
+    }
+    const until=async(f,ms=30000)=>{for(const t0=now();!f()&&now()-t0<ms;)await sleep(100);};
+    const who={name:'June Parker',street:'14 Orchard Lane',city:'Hudson',state:'NY',zip:'12534'};
+    (async()=>{
+      await until(()=>state==='ask',60000);await sleep(900);
+      await press(cta);openEnvelope();await sleep(900);
+      for(const k in who)fillWith(F(k),who[k]);
+      await until(()=>!typing);await sleep(700);
+      await press(cta);mail();
+      await until(()=>state==='email');await until(()=>!!mailEmail);await sleep(700);
+      const em=$('#email');
+      for(const ch of 'june@example.com'){em.value+=ch;em.dispatchEvent(new Event('input'));await sleep(70+rnd(0,40));}
+      await sleep(600);await press(cta);mailEmail();
+      await until(()=>state==='done');await sleep(7500);
+      try{parent.postMessage('letter-demo-end',location.origin);}catch(e){}
+      location.replace(location.href);
+    })();
   }
 
   // for the screenshot script (never used by the page itself)
