@@ -7,43 +7,50 @@
 <meta name="theme-color" content="#efe6d2">
 <style>
 :root{--paper:#efe6d2;--ink:#231f1a;--slip:#fbf7ec;--tape:rgba(242,214,120,.75)}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;overflow-x:clip;background:var(--paper);color:var(--ink);font:17px/1.5 Georgia,serif}
-main{max-width:680px;margin:0 auto;padding:max(34px,env(safe-area-inset-top)) 20px 80px}
-h1{font:900 clamp(30px,7vw,46px)/1.05 "Arial Black",Arial,sans-serif;margin:0 0 14px;letter-spacing:-.5px}
-.lede{font-size:19px;margin:0 0 28px}
+main{max-width:980px;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 80px max(18px,env(safe-area-inset-left))}
+
+/* the top: the offer on the left, the page playing on the right; the button is always on the first screen */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h h" "p d";column-gap:18px;align-items:start;margin:0 0 34px}
+h1{grid-area:h;font:900 clamp(27px,7.6vw,52px)/1.04 "Arial Black",Arial,sans-serif;margin:0 0 16px;letter-spacing:-.5px}
+.pitch{grid-area:p;padding-top:2px}
+.lede{font-size:16px;line-height:1.45;margin:0 0 18px}
+.side{grid-area:d;padding:4px 8px 0 0}
+.fine{font-size:13px;line-height:1.4;margin:10px 0 0;opacity:.75}
 
 /* the demo: the real page, playing on a phone set down on the desk */
-.demo{margin:8px auto 30px;width:min(64vw,300px,calc(31vh + 10px))}
-.dev{position:relative;transform:rotate(-1.2deg)}
-.dev .tape{position:absolute;top:-11px;width:86px;height:24px;background:var(--tape);z-index:3;box-shadow:0 1px 1px rgba(0,0,0,.06)}
-.dev .tape.l{left:-22px;transform:rotate(-31deg)}.dev .tape.r{right:-22px;transform:rotate(29deg)}
-.scr{position:relative;overflow:hidden;background:#0b0907;height:calc(var(--k,.75)*844px)}
-.scr iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform:scale(var(--k,.75));transform-origin:0 0;pointer-events:none;background:#0b0907}
+.demo{margin:0;width:min(40vw,168px)}
+.dev{position:relative;transform:rotate(1.4deg)}
+.dev .tape{position:absolute;top:-8px;width:58px;height:17px;background:var(--tape);z-index:3;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.dev .tape.l{left:-16px;transform:rotate(-31deg)}.dev .tape.r{right:-16px;transform:rotate(29deg)}
+.scr{position:relative;overflow:hidden;background:#0b0907;height:calc(var(--k,.4)*844px)}
+.scr iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform:scale(var(--k,.4));transform-origin:0 0;pointer-events:none;background:#0b0907}
 .scr .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s}
 .scr.live .poster{opacity:0}
 /* look 1: the phone itself, face up, glass and a thin metal rim, no notch or buttons */
-.phone .body{padding:8px;border-radius:42px;background:linear-gradient(150deg,#34312d 0%,#151311 38%,#0c0b0a 100%);
-  box-shadow:0 0 0 1.5px #9b958c,0 0 0 2.5px #5d5850,inset 0 1px 0 rgba(255,255,255,.14),0 2px 3px rgba(40,25,5,.25),0 26px 40px -16px rgba(60,38,8,.5),0 54px 70px -40px rgba(60,38,8,.4)}
-.phone .scr{border-radius:34px}
+.phone .body{padding:5px;border-radius:26px;background:linear-gradient(150deg,#34312d 0%,#151311 38%,#0c0b0a 100%);
+  box-shadow:0 0 0 1.2px #9b958c,0 0 0 2px #5d5850,inset 0 1px 0 rgba(255,255,255,.14),0 2px 3px rgba(40,25,5,.25),0 18px 28px -12px rgba(60,38,8,.5),0 40px 50px -30px rgba(60,38,8,.4)}
+.phone .scr{border-radius:21px}
 .phone .scr:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(118deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.03) 26%,rgba(255,255,255,0) 27%,rgba(255,255,255,0) 100%)}
 /* look 2: a print of it, taped down like the slips */
-.print .body{background:#fbf8f0;padding:12px 12px 46px;box-shadow:0 1px 1px rgba(0,0,0,.08),0 14px 30px -10px rgba(60,38,8,.4)}
+.print .body{background:#fbf8f0;padding:7px 7px 26px;box-shadow:0 1px 1px rgba(0,0,0,.08),0 14px 30px -10px rgba(60,38,8,.4)}
 .print .scr{border-radius:2px}
-.print .cap2{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:15px "Courier New",Courier,monospace}
+.print .cap2{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:11px "Courier New",Courier,monospace}
 .phone .cap2{display:none}
-.cap{margin:18px 4px 0;text-align:center;font:14px/1.4 "Courier New",Courier,monospace;opacity:.8}
+.cap{margin:12px 0 0;text-align:center;font:11px/1.35 "Courier New",Courier,monospace;opacity:.75}
 
 /* the buy / the prompt */
-button,.btn{font:800 17px "Arial Black",Arial,sans-serif;border:0;border-radius:999px;padding:15px 24px;cursor:pointer;text-decoration:none;display:inline-block;color:#111;background:#ffd21f;-webkit-tap-highlight-color:transparent}
+button{font:800 17px/1.15 "Arial Black",Arial,sans-serif;border:0;border-radius:999px;padding:15px 24px;cursor:pointer;display:inline-block;color:#111;background:#ffd21f;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 0 rgba(0,0,0,.12)}
 button:disabled{opacity:.6;cursor:default}
+#buy{display:block;width:100%;max-width:320px;padding:14px 16px;border-radius:26px}
+#buy small{display:block;font:700 15px Georgia,serif;margin-top:3px}
 .slip{position:relative;background:var(--slip);padding:30px 22px 26px;box-shadow:0 2px 0 rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.12);transform:rotate(.4deg)}
 .slip:before{content:"";position:absolute;top:-12px;left:50%;width:120px;height:26px;margin-left:-60px;background:var(--tape);transform:rotate(-2deg)}
 .slip h2{font:900 21px/1.15 "Arial Black",Arial,sans-serif;margin:0 0 12px}
-.slip ul{margin:0 0 22px;padding:0;list-style:none;font:15px/1.9 "Courier New",Courier,monospace}
+.slip ul{margin:0;padding:0;list-style:none;font:15px/1.9 "Courier New",Courier,monospace}
 .slip ul li:before{content:"\00b7\00a0\00a0";font-weight:700}
-.slip .small{font-size:14px;margin:14px 0 0;opacity:.8}
 pre{margin:0 0 22px;white-space:pre-wrap;font:15px/1.55 "Courier New",Courier,monospace}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .done{background:#9be38f}
@@ -57,44 +64,54 @@ button.small2{font-size:15px;padding:11px 18px;background:var(--ink);color:var(-
 [hidden]{display:none!important}
 .foot{margin-top:34px;font-size:16px}a{color:inherit}
 
-@media (min-width:900px){
-  main{max-width:1060px;display:grid;grid-template-columns:360px 1fr;column-gap:64px;align-items:start;padding-top:56px}
-  .side{grid-column:1;grid-row:1/span 3;position:sticky;top:40px}
-  .demo{width:min(318px,calc((100vh - 150px)/2.2));margin:0}
-  .head,.buy,.foot{grid-column:2}
+@media (min-width:600px){
+  .top{column-gap:40px}
+  .lede{font-size:19px}
+  .demo{width:min(34vw,230px)}
+  .dev .tape{width:80px;height:22px;top:-10px}.dev .tape.l{left:-22px}.dev .tape.r{right:-22px}
+  .phone .body{padding:7px;border-radius:36px}.phone .scr{border-radius:29px}
+  .cap{font-size:13px}
 }
-@media (orientation:landscape) and (max-height:500px) and (max-width:899px){   /* a phone on its side: the demo beside the words */
-  main{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:start;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
-  .side{grid-column:2;grid-row:1/span 3}
-  .demo{width:min(34vw,230px);margin:0}
-  .head,.buy,.foot{grid-column:1}
+@media (min-width:900px){
+  main{padding-top:56px}
+  .top{grid-template-areas:"h d" "p d";column-gap:70px;grid-template-rows:auto 1fr}
+  .demo{width:min(270px,calc((100vh - 120px)/2.25))}
+}
+@media (orientation:landscape) and (max-height:500px){   /* a phone on its side: the words and the button on the left, the phone beside them */
+  main{padding-top:18px}
+  .top{grid-template-areas:"h d" "p d";column-gap:32px;grid-template-rows:auto 1fr}
+  h1{font-size:clamp(24px,6.5vh,34px);margin-bottom:10px}
+  .lede{font-size:15px;margin-bottom:12px}
+  .demo{width:min(30vw,calc((100vh - 50px)/2.25))}
+  .cap{display:none}
 }
 @media (prefers-reduced-motion:reduce){.scr .poster{transition:none}}
 </style></head><body><main>
-<div class="head">
-<h1>Build a page that plays like a home movie</h1>
-<p class="lede">This is the prompt I used with Claude to make my letter sign-up page. You scroll and the film runs, right in front of you. Swap in your own footage and what you're offering, and make yours.</p>
-</div>
-
-<div class="side">
-<figure class="demo" aria-label="My letter page playing on its own: the film runs, a made-up visitor addresses the envelope and signs up.">
-  <div class="dev phone" id="dev"><span class="tape l"></span><span class="tape r"></span>
-    <div class="body"><div class="scr" id="scr">
-      <img class="poster" src="still.png" alt="">
-      <iframe id="demo" title="My letter page, playing on its own" tabindex="-1" aria-hidden="true"></iframe>
-    </div><div class="cap2">wadesellers.com/letter</div></div>
+<div class="top">
+  <h1>Build a page that plays like a home movie</h1>
+  <div class="pitch">
+    <p class="lede">The prompt I used with Claude to build my letter page. It plays like a home movie, right on the screen. Swap in your footage and your offer, and make yours.</p>
+    <button id="buy" type="button">Get the prompt<small>99¢</small></button>
+    <p class="msg" id="msg"></p>
+    <p class="fine" id="fine">Card, Apple Pay or Google Pay. It opens right here and lands in your email too.</p>
   </div>
-  <figcaption class="cap">My letter page, playing on its own. The name is made up and nothing gets sent.</figcaption>
-</figure>
+  <div class="side">
+    <figure class="demo" aria-label="My letter page playing on its own: the film runs, a made-up visitor addresses the envelope and signs up.">
+      <div class="dev phone" id="dev"><span class="tape l"></span><span class="tape r"></span>
+        <div class="body"><div class="scr" id="scr">
+          <img class="poster" src="still.png" alt="">
+          <iframe id="demo" title="My letter page, playing on its own" tabindex="-1" aria-hidden="true"></iframe>
+        </div><div class="cap2">wadesellers.com/letter</div></div>
+      </div>
+      <figcaption class="cap">Mine, playing on its own</figcaption>
+    </figure>
+  </div>
 </div>
 
 <section class="buy" aria-live="polite">
   <div class="slip" id="lock">
-    <h2>The whole prompt</h2>
+    <h2>What's in the prompt</h2>
     <ul><li>What it's for</li><li>The feel</li><li>Using your real footage</li><li>The story, beat by beat</li><li>The ask</li><li>Sound that works on iPhone</li><li>Checking every screen</li></ul>
-    <div class="row"><button id="buy" type="button">Get the prompt, 99¢</button></div>
-    <p class="msg" id="msg"></p>
-    <p class="small">Pay with card, Apple Pay or Google Pay. The prompt shows up right here and lands in your email too.</p>
     <form class="again" id="again" novalidate><label for="em">Bought it already? Get it emailed to you again.</label>
       <div class="row"><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="your email" required><button type="submit" class="small2">Send it</button></div>
       <p class="msg" id="againmsg"></p></form>
@@ -129,7 +146,8 @@ button.small2{font-size:15px;padding:11px 18px;background:var(--ink);color:var(-
   /* the prompt: 99 cents through Stripe Checkout, fetched only for a paid session */
   const buy=$('buy'),msg=$('msg');
   const FAIL="I couldn't fetch your prompt just now. Reload this page in a minute; your payment is safe.";
-  function show(text){$('p').textContent=text;$('lock').hidden=true;$('got').hidden=false;}
+  let unlocked=false;
+  function show(text){$('p').textContent=text;$('lock').hidden=true;$('got').hidden=false;unlocked=true;buy.textContent='Copy the prompt';$('fine').textContent="It's yours. It's below, and in your email.";}
   async function load(session,fresh){
     if(fresh)msg.textContent='Getting your prompt…';
     try{
@@ -143,6 +161,7 @@ button.small2{font-size:15px;padding:11px 18px;background:var(--ink);color:var(-
     return false;
   }
   buy.onclick=async()=>{
+    if(unlocked){copyIt(buy);return;}
     buy.disabled=true;msg.textContent='';
     try{
       const r=await fetch(API+'/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tile:ITEM})});
@@ -173,6 +192,7 @@ button.small2{font-size:15px;padding:11px 18px;background:var(--ink);color:var(-
     btn.disabled=false;
   };
 
-  const c=$('copy');c.onclick=async()=>{const t=$('p').textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}c.textContent='Copied';c.classList.add('done');setTimeout(()=>{c.textContent='Copy the prompt';c.classList.remove('done')},2500)};
+  async function copyIt(c){const t=$('p').textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}c.textContent='Copied';c.classList.add('done');setTimeout(()=>{c.textContent='Copy the prompt';c.classList.remove('done')},2500);}
+  $('copy').onclick=()=>copyIt($('copy'));
 })();
 </script></body></html>
