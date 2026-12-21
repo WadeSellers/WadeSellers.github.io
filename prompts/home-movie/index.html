@@ -47,6 +47,10 @@ button:disabled{opacity:.6;cursor:default}
 pre{margin:0 0 22px;white-space:pre-wrap;font:15px/1.55 "Courier New",Courier,monospace}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .done{background:#9be38f}
+.again{margin:22px 0 0;padding:16px 0 0;border-top:1px dashed rgba(35,31,26,.3);font-size:15px}
+.again label{display:block;margin:0 0 8px}
+.again input{flex:1 1 180px;min-width:0;font:16px Georgia,serif;padding:11px 14px;border:1px solid rgba(35,31,26,.35);border-radius:999px;background:#fff;color:var(--ink)}
+button.small2{font-size:15px;padding:11px 18px;background:var(--ink);color:var(--paper)}
 .msg{font-size:15px;margin:12px 0 0}
 .msg:empty{display:none}
 [hidden]{display:none!important}
@@ -90,6 +94,9 @@ pre{margin:0 0 22px;white-space:pre-wrap;font:15px/1.55 "Courier New",Courier,mo
     <div class="row"><button id="buy" type="button">Get the prompt, 99¢</button></div>
     <p class="msg" id="msg"></p>
     <p class="small">Pay with card, Apple Pay or Google Pay. The prompt shows up right here and lands in your email too.</p>
+    <form class="again" id="again" novalidate><label for="em">Bought it already? Get it emailed to you again.</label>
+      <div class="row"><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="your email" required><button type="submit" class="small2">Send it</button></div>
+      <p class="msg" id="againmsg"></p></form>
   </div>
   <div class="slip" id="got" hidden>
     <pre id="p"></pre>
@@ -104,7 +111,8 @@ pre{margin:0 0 22px;white-space:pre-wrap;font:15px/1.55 "Courier New",Courier,mo
   const $=s=>document.getElementById(s);
   const Q=new URLSearchParams(location.search);
   const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  const API=LOCAL?(Q.get('api')||'http://localhost:8787'):'https://lookbook.wadesellers.com';
+  let API='https://lookbook.wadesellers.com';
+  if(LOCAL){try{if(Q.get('api'))sessionStorage.setItem('api',Q.get('api'));API=sessionStorage.getItem('api')||'http://localhost:8787';}catch(e){API='http://localhost:8787';}}   // local tests point at a local Worker
   const ITEM='home-movie',KEY='home-movie-prompt';
 
   /* the demo */
@@ -127,7 +135,7 @@ pre{margin:0 0 22px;white-space:pre-wrap;font:15px/1.55 "Courier New",Courier,mo
       const r=await fetch(API+'/api/prompt?session='+encodeURIComponent(session),{headers:{accept:'application/json'}});
       const j=await r.json().catch(()=>({}));
       if(r.ok&&j.prompt){show(j.prompt);try{localStorage.setItem(KEY,session);}catch(e){}
-        if(fresh)$('gotmsg').textContent="Thanks! It's yours, and a copy is on its way to your email.";return true;}
+        if(fresh){$('gotmsg').textContent="Thanks! It's yours, and a copy is on its way to your email.";requestAnimationFrame(()=>$('got').scrollIntoView({block:'start',behavior:'smooth'}));}return true;}
       if(fresh)msg.textContent=r.status===402?"That payment didn't go through. Try again?":FAIL;
       else{msg.textContent='';try{localStorage.removeItem(KEY);}catch(e){}}
     }catch(e){msg.textContent=fresh?FAIL:'';}
@@ -151,6 +159,18 @@ pre{margin:0 0 22px;white-space:pre-wrap;font:15px/1.55 "Courier New",Courier,mo
     let s=null;try{s=localStorage.getItem(KEY);}catch(e){}
     if(s)load(s,false);
   }
+
+  const again=$('again'),am=$('againmsg');
+  again.onsubmit=async(e)=>{
+    e.preventDefault();const email=$('em').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){am.textContent='That email looks off.';return;}
+    const btn=again.querySelector('button');btn.disabled=true;am.textContent='';
+    try{
+      const r=await fetch(API+'/api/recover',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email})});
+      am.textContent=r.ok?"If that email bought it, it's on its way. Check your inbox.":r.status===429?'Give it a few minutes and try again.':'Something went wrong. Try again?';
+    }catch(e){am.textContent='Something went wrong. Try again?';}
+    btn.disabled=false;
+  };
 
   const c=$('copy');c.onclick=async()=>{const t=$('p').textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}c.textContent='Copied';c.classList.add('done');setTimeout(()=>{c.textContent='Copy the prompt';c.classList.remove('done')},2500)};
 })();
