@@ -3,58 +3,753 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Please Touch Everything</title>
-<meta name="description" content="A little arcade of things to poke, draw on, and pop. Made by Wade Sellers.">
-<meta name="theme-color" content="#F4F0E6">
-
+<title>Wade Sellers · walk with me</title>
+<meta name="description" content="Hi, I'm Wade. Scroll to walk with me: Coast Guard, 22 months on the move, New York, the stage, and the Walk With Wade Show.">
+<meta name="theme-color" content="#F4F1E6">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wadesellers.com/">
-<meta property="og:title" content="Please Touch Everything">
-<meta property="og:description" content="A little arcade of things to poke, draw on, and pop.">
+<meta property="og:title" content="Wade Sellers · walk with me">
+<meta property="og:description" content="A hand-drawn walk through my life. Scroll to walk.">
 <meta property="og:image" content="https://wadesellers.com/images/og-wade.jpg">
 <meta name="twitter:card" content="summary_large_image">
-
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
-
-<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap">
+<style>
+  :root { --paper:#F4F1E6; --ink:#1C1A1D; --graphite:#77736D; --accent:#F5A15A; --hand:"Chalkboard SE","Caveat","Comic Sans MS",cursive; }
+  html, body { margin:0; background:var(--paper); }
+  html { scrollbar-width:none; overscroll-behavior:none; }
+  body::-webkit-scrollbar { display:none; }
+  #track { height:1500vh; }
+  #stage { position:fixed; inset:0; overflow:hidden; background:var(--paper); -webkit-user-select:none; user-select:none; }
+  #paper { position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(255,246,222,.75), rgba(255,246,222,0) 60%),
+      radial-gradient(90% 70% at 100% 100%, rgba(120,100,70,.10), rgba(120,100,70,0) 70%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='4'/><feDiffuseLighting lighting-color='%23fffaf0' surfaceScale='1.4'><feDistantLight azimuth='225' elevation='55'/></feDiffuseLighting></filter><rect width='420' height='420' filter='url(%23p)' opacity='.55'/></svg>");
+    mix-blend-mode:multiply; }
+  svg#world { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .k { fill:none; stroke:var(--ink); stroke-linecap:round; stroke-linejoin:round; }
+  .k.g { stroke:var(--graphite); }
+  .k.a { stroke:var(--accent); opacity:.82; mix-blend-mode:multiply; }
+  .d { stroke-dasharray:1 2; }
+  .f { fill:var(--ink); stroke:none; }
+  .lbl { font-family:var(--hand); fill:var(--ink); }
+  .lbl.g { fill:var(--graphite); }
+  .pop { transform-box:fill-box; transform-origin:50% 80%; }
+  a .wig { transform-box:fill-box; transform-origin:50% 100%; }
+  a:hover .wig, a:focus .wig { animation:wig .5s steps(4) infinite; }
+  @keyframes wig { 0%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} 100%{transform:rotate(-4deg)} }
+  a { cursor:pointer; outline:none; }
+  #coils { position:absolute; left:0; right:0; top:0; height:44px; pointer-events:none; }
+  #hud { position:absolute; left:0; right:0; top:46px; display:flex; justify-content:space-between; padding:0 22px;
+    font-family:var(--hand); color:var(--ink); font-size:22px; pointer-events:none; }
+  #hud .g { color:var(--graphite); }
+  #chap { transition:opacity .3s; }
+  #hint { position:absolute; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    font-family:var(--hand); font-size:22px; color:var(--graphite); text-align:center; pointer-events:none; transition:opacity .5s; }
+  #hint span { display:block; animation:bob 1.2s ease-in-out infinite; font-size:26px; }
+  @keyframes bob { 50% { transform:translateY(6px); } }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  @media (prefers-reduced-motion: reduce) { #hint span { animation:none; } }
+</style>
 </head>
 <body>
+<div id="track"></div>
+<div id="stage" aria-hidden="false">
+  <div id="paper"></div>
+  <svg id="world" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A hand-drawn stick figure of Wade walking through his life as you scroll.">
+    <defs id="defs"></defs>
+    <g id="inkL"><g id="cam"></g></g>
+    <g id="photoL"><g id="cam2"></g></g>
+  </svg>
+  <svg id="coils"></svg>
+  <div id="hud"><div id="chap">ch. 1 · hello</div><div id="steps" class="g">0 steps</div></div>
+  <div id="hint">scroll to walk<span>↓</span></div>
+</div>
 
-<main class="shell" id="shell">
-  <header class="masthead">
-    <h1>Please<span class="l2">Touch</span><span class="l3">Everything</span></h1>
-    <div class="ticker" id="ticker">
-      <span class="chip live" id="chip-wall"><b>...</b> marks on the wall</span>
-      <span class="chip" id="chip-you">visitor <b>#...</b></span>
-    </div>
-  </header>
+<section class="sr">
+  <h1>Wade Sellers</h1>
+  <p>Coast Guard veteran. 22 months on the move: St. Pete, Bali, Lisbon, Brazil, Istanbul, Kyiv. Landed in New York in 2020 and stayed. Ran the 2024 NYC Marathon. Went to acting school. On December 1, 2026 I left the day job for the Walk With Wade Show: I walk New York and talk, live.</p>
+  <ul>
+    <li><a href="https://instagram.com/wadesellers">Instagram: @wadesellers</a></li>
+    <li><a href="/letter/">Wade's Letter</a></li>
+    <li><a href="/habits/">The Habit Stack</a></li>
+    <li><a href="https://apps.apple.com/app/id6811378880">Name That Face, an iPhone game</a></li>
+    <li><a href="/support/inkbell.html">Inkbell, a typewriter for the Mac</a></li>
+    <li><a href="/arcade/">The old arcade</a></li>
+  </ul>
+</section>
 
-  <div class="grid" id="grid"></div>
-  <div id="aside"></div>
+<script>
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('world');
+const defs = document.getElementById('defs');
+const inkL = document.getElementById('inkL');
+const cam = document.getElementById('cam'), cam2 = document.getElementById('cam2');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  <footer class="colophon">
-    Built by Wade Sellers in New York, at
-    <a href="https://instagram.com/wadesellers" target="_blank" rel="noopener">@wadesellers</a>.
-    A new toy gets added when one occurs to me.<br>
-    The band is the same engine as House Band, my menu bar app for the Mac.<br>
-    <a href="/archive/v1/">The old site is still here</a> if you came looking for the portfolio.
-  </footer>
-</main>
+/* ---------- seeded randomness ---------- */
+let sd = 11;
+const rnd = () => { sd |= 0; sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
 
-<script src="/config.js"></script>
-<script src="/app.js"></script>
-<script src="/follow.js"></script>
-<script src="/vendor/pit-band.js"></script>
-<script src="/toys/wall.js"></script>
-<script src="/toys/bubblewrap.js"></script>
-<script src="/toys/googly.js"></script>
-<script src="/toys/band.js"></script>
-<script src="/toys/sand.js"></script>
-<script>window.ARCADE && window.ARCADE.start();</script>
+/* ---------- layout ---------- */
+let W, H, GY, FX, LEAD, portrait;
+const X0 = 300, XEND = 16150, LEN = XEND - X0;
+
+function measure() {
+  const asp = innerWidth / innerHeight;
+  portrait = asp < 0.9;
+  H = portrait ? 1500 : 1000;
+  W = H * asp;
+  GY = portrait ? H * 0.66 : H * 0.73;
+  FX = portrait ? W * 0.3 : W * 0.3;
+  LEAD = W * 0.88 - FX;
+  svg.setAttribute('viewBox', `0 0 ${W.toFixed(1)} ${H}`);
+}
+
+/* ---------- builders ---------- */
+let P = cam;               // current parent
+const items = [];          // reveal registry
+const el = (tag, attrs = {}, parent = P) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const f1 = n => n.toFixed(1);
+
+function wobble(pts, amp = 1.4, step = 9, over = 3) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const d = Math.hypot(x2 - x1, y2 - y1) || 1, n = Math.max(1, Math.round(d / step));
+    const nx = -(y2 - y1) / d, ny = (x2 - x1) / d, ph = rnd() * 6.3, fr = 1 + rnd() * 2;
+    for (let j = 0; j < n; j++) { const t = j / n, o = Math.sin(ph + t * fr * Math.PI) * amp * Math.min(1, d / 30); out.push([x1 + (x2 - x1) * t + nx * o, y1 + (y2 - y1) * t + ny * o]); }
+  }
+  out.push(pts[pts.length - 1].slice());
+  if (over && out.length > 1) { // overshoot both ends a touch
+    const ext = (a, b) => { const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, k = over * (0.4 + rnd()); return [a[0] + (a[0] - b[0]) / d * k, a[1] + (a[1] - b[1]) / d * k]; };
+    out.unshift(ext(out[0], out[1])); out.push(ext(out[out.length - 1], out[out.length - 2]));
+  }
+  return out;
+}
+const dstr = p => 'M' + p.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L');
+
+// a hand-drawn stroke. o: w, c ('' | 'g' | 'a'), at, dur, amp, t (seconds, time-based), trail
+function L(pts, o = {}) {
+  const e = el('path', { d: dstr(wobble(pts, o.amp ?? 1.4, o.step ?? 9, o.over ?? 3)), class: 'k ' + (o.c || '') + (o.static ? '' : ' d'), 'stroke-width': o.w ?? 4, pathLength: 1 }, o.parent || P);
+  if (!o.static) reg(e, 'draw', o, Math.min(...pts.map(p => p[0])));
+  return e;
+}
+function reg(e, k, o, x) {
+  const it = { e, k, at: o.at ?? x, dur: o.dur ?? 240, t: o.t, trail: o.trail, last: -1 };
+  if (k === 'draw') { e.style.strokeDashoffset = 1; e.style.opacity = 0; }
+  items.push(it); return it;
+}
+function C(cx, cy, r, o = {}) { // circle, one pass, ends overlap
+  const pts = [], a0 = rnd() * 6.3, n = Math.max(14, Math.round(r / 2.2)), sq = o.sq ?? 1;
+  for (let i = 0; i <= n + 2; i++) { const a = a0 + i / n * (Math.PI * 2 + .35), rr = r * (1 + (rnd() - .5) * .05); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * sq]); }
+  return L(pts, { amp: .6, step: 99, over: 0, at: o.at ?? cx - r, ...o });
+}
+function Rr(x, y, w, h, o = {}) { return L([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y + 2]], { over: 0, ...o }); }
+function T(x, y, s, o = {}) { // handwritten label that writes itself on
+  const g = el('g', {}, o.parent || P);
+  const t = el('text', { x, y, class: 'lbl' + (o.c ? ' ' + o.c : ''), 'font-size': o.size ?? 34, 'text-anchor': o.anchor || 'start' }, g);
+  if (o.rot) t.setAttribute('transform', `rotate(${o.rot} ${x} ${y})`);
+  if (o.weight) t.setAttribute('font-weight', o.weight);
+  t.textContent = s;
+  const id = 'c' + items.length + '_' + Math.round(x);
+  const cp = el('clipPath', { id }, defs);
+  const r = el('rect', { x: x - 2000, y: y - 400, width: 0, height: 800 }, cp);
+  if (o.rot) r.setAttribute('transform', `rotate(${o.rot} ${x} ${y})`);
+  t.setAttribute('clip-path', `url(#${id})`);
+  const it = reg(t, 'write', { dur: o.dur ?? Math.max(160, s.length * 9), ...o }, x - (o.anchor === 'middle' ? s.length * (o.size ?? 34) * .25 : 0));
+  it.rect = r; it.tx = x; it.anchor = o.anchor || 'start';
+  return t;
+}
+function popG(x, o = {}, parent = P) { const g = el('g', { class: 'pop' }, parent); reg(g, 'pop', o, x); g.style.opacity = 0; return g; }
+function scribble(x, y, w, h, o = {}) { // accent marker fill, zigzag
+  const pts = []; const n = Math.max(3, Math.round(w / (o.gap ?? 12)));
+  for (let i = 0; i <= n; i++) { const xx = x + w * i / n; pts.push([xx + (rnd() - .5) * 4, i % 2 ? y + h : y]); }
+  return L(pts, { c: 'a', w: o.w ?? 13, amp: 1, step: 20, over: 2, at: x, dur: 200, ...o });
+}
+function arrow(x1, y1, x2, y2, o = {}) {
+  const mx = (x1 + x2) / 2 + (o.bend ?? 30), my = (y1 + y2) / 2 - (o.bend ?? 30) * .4;
+  const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push([(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * mx + t * t * x2, (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * my + t * t * y2]); }
+  L(pts, { w: o.w ?? 2.4, amp: .8, ...o });
+  const a = Math.atan2(y2 - pts[10][1], x2 - pts[10][0]), s = o.head ?? 14;
+  L([[x2 - Math.cos(a - .5) * s, y2 - Math.sin(a - .5) * s], [x2, y2], [x2 - Math.cos(a + .5) * s, y2 - Math.sin(a + .5) * s]], { w: o.w ?? 2.4, at: (o.at ?? x1) + 60, over: 0, ...o, });
+}
+function polaroid(x, y, w, h, src, rot, cap, o = {}) {
+  const g = popG(x, o, cam2);
+  const inner = el('g', { transform: `rotate(${rot} ${x + w / 2} ${y + h / 2})` }, g);
+  el('rect', { x: x - 14 + 6, y: y - 14 + 8, width: w + 28, height: h + 70, fill: 'rgba(40,30,20,.16)', rx: 3 }, inner);
+  el('rect', { x: x - 14, y: y - 14, width: w + 28, height: h + 70, fill: '#FFFDF6', stroke: '#d9d3c4', 'stroke-width': 1, rx: 2 }, inner);
+  el('image', { href: src, x, y, width: w, height: h, preserveAspectRatio: 'xMidYMid slice' }, inner);
+  el('rect', { x, y, width: w, height: h, fill: 'none', stroke: 'rgba(0,0,0,.08)' }, inner);
+  // tape
+  el('rect', { x: x + w / 2 - 38, y: y - 30, width: 76, height: 30, fill: 'rgba(230,222,200,.78)', transform: `rotate(${-rot * 1.5 + 3} ${x + w / 2} ${y - 15})` }, inner);
+  if (cap) { const t = el('text', { x: x + w / 2, y: y + h + 40, class: 'lbl', 'font-size': o.capSize ?? 24, 'text-anchor': 'middle' }, inner); t.textContent = cap; }
+  return g;
+}
+function bubble(x, y, s, o = {}) {
+  const outer = el('g'); const g = popG(x, o, outer); outer._bob = { ph: rnd() * 6 };
+  const w = s.length * 13.5 + 34, h = 50;
+  L([[x, y], [x + w, y], [x + w, y + h], [x + 46, y + h], [x + 24, y + h + 22], [x + 28, y + h], [x, y + h], [x, y + 2]], { static: true, w: 3, over: 0, parent: g });
+  const t = el('text', { x: x + 17, y: y + 34, class: 'lbl', 'font-size': 24 }, g); t.textContent = s;
+  return outer;
+}
+function sfx(x, y, s, o = {}) { const t = T(x, y, s, { size: 30, weight: 700, rot: o.rot ?? -8, dur: 60, ...o }); return t; }
+
+/* ---------- the world ---------- */
+const Z = { // zones, world x
+  seaA: 1330, seaB: 2860, boatA: 1440, boatB: 2780,
+  planeA: 3320, planeB: 5520,
+  stageA: 8420, stageB: 9580,
+  gear: 10850,
+};
+const CHAPTERS = [[0, 'hello'], [1150, 'the sea'], [3150, 'the wander'], [5700, 'new york'], [8200, 'the stage'], [9850, 'the leap'], [10850, 'the show'], [13050, 'the workshop'], [14950, 'home']];
+const CR = 250;
+const alt = x => { // plane altitude (negative = up)
+  if (x <= Z.planeA) return 0;
+  if (x < Z.planeA + 420) return -CR * ease((x - Z.planeA) / 420);
+  if (x < Z.planeB - 380) return -CR + 22 * Math.sin((x - Z.planeA - 420) / 170);
+  if (x < Z.planeB) { const a = -CR + 22 * Math.sin((Z.planeB - 380 - Z.planeA - 420) / 170); return a * (1 - ease((x - (Z.planeB - 380)) / 380)); }
+  return 0;
+};
+const deckY = x => { // figure lift for pier and boat
+  if (x < 1170 || x > 2990) return 0;
+  if (x < 1210) return -30 * (x - 1170) / 40;
+  if (x > 2950) return -30 * (2990 - x) / 40;
+  return -30;
+};
+
+let dyn = {}; // dynamic nodes
+
+function build() {
+  sd = 11; items.length = 0; cam.innerHTML = ''; cam2.innerHTML = ''; defs.innerHTML = '';
+  // boil filters
+  for (let i = 0; i < 3; i++) {
+    const f = el('filter', { id: 'b' + i, filterUnits: 'userSpaceOnUse', x: -40, y: -40, width: W + 80, height: H + 80 }, defs);
+    el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.032', numOctaves: 2, seed: 3 + i * 7 }, f);
+    el('feDisplacementMap', { in: 'SourceGraphic', scale: 4.5, xChannelSelector: 'R', yChannelSelector: 'G' }, f);
+  }
+  P = cam;
+  const top = -GY + 70; // highest drawable y
+
+  /* ground, in chunks so it draws ahead of him */
+  for (let x = -600; x < XEND + 2200; x += 320) {
+    if (x + 320 > Z.seaA && x < Z.seaB) continue;
+    L([[x, 0], [x + 330, 0]], { w: 5, amp: 1.2 });
+    if (rnd() < .55) { const tx = x + rnd() * 300; L([[tx, 0], [tx + 4, -12]], { w: 2, c: 'g' }); L([[tx + 8, 0], [tx + 14, -9]], { w: 2, c: 'g' }); }
+  }
+
+  /* ===== 1 · hello ===== */
+  const hx = portrait ? X0 + W * 0.2 : X0 + W * 0.38;
+  const tsz = portrait ? 92 : 124;
+  T(hx, top + (portrait ? 260 : 150), "hi, i'm wade.", { size: tsz, anchor: 'middle', t: .3, dur: 1.1, weight: 700 });
+  scribble(hx + tsz * .35, top + (portrait ? 270 : 160), tsz * 2.25, 16, { t: 1.2, dur: .5, w: 18, gap: 16 });
+  T(hx, top + (portrait ? 340 : 230), 'i walk new york and talk.', { size: portrait ? 38 : 44, anchor: 'middle', t: 1.5, dur: .9 });
+  T(hx, top + (portrait ? 392 : 282), 'scroll, and walk with me.', { size: portrait ? 30 : 34, anchor: 'middle', c: 'g', t: 2.3, dur: .8 });
+  // signpost
+  L([[1020, 0], [1020, -190]], { w: 6, at: 700 });
+  L([[960, -190], [1120, -190], [1150, -165], [1120, -140], [960, -140], [960, -190]], { w: 4, at: 720, over: 0 });
+  T(975, -155, 'the sea →', { size: 28, at: 760 });
+  // tiny flowers
+  for (const fx of [560, 840]) { L([[fx, 0], [fx, -34]], { w: 2.5, c: 'g', at: fx - 200 }); C(fx, -42, 8, { w: 2.5, at: fx - 190 }); }
+
+  /* ===== 2 · the sea ===== */
+  // pier in, pier out
+  for (const [a, b] of [[1170, 1460], [2760, 2990]]) {
+    L([[a, -30], [b, -30]], { w: 5, at: a });
+    for (let x = a + 20; x < b; x += 70) L([[x, -30], [x, 40]], { w: 4, at: x });
+  }
+  // water
+  for (let x = Z.seaA - 40; x < Z.seaB + 40; x += 240) {
+    const pts = []; for (let i = 0; i <= 24; i++) { const xx = x + i * 10; pts.push([xx, 6 * Math.sin(xx / 38)]); }
+    L(pts, { w: 4, amp: .6, step: 99 });
+    for (const [dy, c] of [[38, 'g'], [78, 'g'], [-26, 'g']]) { const sx = x + rnd() * 140; L([[sx, dy], [sx + 18, dy - 7], [sx + 36, dy]], { w: 2.4, c, at: sx }); }
+  }
+  T(1500, top + 120, 'first stop:', { size: 34, c: 'g', at: 1300 });
+  T(1500, top + 175, 'the u.s. coast guard.', { size: 48, at: 1340 });
+  T(1950, top + 270, 'operations specialist.', { size: 32, at: 1800 });
+  arrow(2060, top + 285, 2120, -190, { at: 1850, bend: 40 });
+  T(2330, top + 210, 'boot camp: cape may, nj.', { size: 28, c: 'g', at: 2200 });
+  // gulls
+  for (const [gx, gy] of [[1700, -320], [1780, -360], [2450, -300]]) L([[gx - 16, gy - 6], [gx, gy + 4], [gx + 16, gy - 6]], { w: 2.4, c: 'g', at: gx - 100, over: 1 });
+  // lighthouse
+  const lx = 3080;
+  L([[lx - 40, 0], [lx - 26, -270]], { w: 5, at: 2800 }); L([[lx + 40, 0], [lx + 26, -270]], { w: 5, at: 2800 });
+  L([[lx - 34, -90], [lx + 34, -90]], { w: 3, at: 2830 }); L([[lx - 30, -180], [lx + 30, -180]], { w: 3, at: 2840 });
+  Rr(lx - 30, -320, 60, 50, { w: 4, at: 2860 });
+  L([[lx - 40, -320], [lx, -350], [lx + 40, -320]], { w: 4, at: 2870 });
+  dyn.beam = el('g'); dyn.beamP = [L([[0, 0], [1, 0]], { static: true, w: 2.4, c: 'g', parent: dyn.beam }), L([[0, 0], [1, 0]], { static: true, w: 2.4, c: 'g', parent: dyn.beam })];
+  dyn.lamp = [lx, -296];
+
+  /* ===== 3 · the wander ===== */
+  for (let x = 3240; x < 3700; x += 60) L([[x, 14], [x + 28, 14]], { w: 3, c: 'g', at: x - 100 });
+  for (let x = 5160; x < 5620; x += 60) L([[x, 14], [x + 28, 14]], { w: 3, c: 'g', at: x - 100 });
+  T(3330, top + 120, 'then i left.', { size: 48, at: 3150 });
+  T(3330, top + 178, 'for a while.', { size: 48, at: 3200 });
+  T(3340, top + 240, '22 months on the move.', { size: 30, c: 'g', at: 3260 });
+  // trail behind the plane
+  for (let x = Z.planeA + 30; x < Z.planeB - 60; x += 34) L([[x - 70, alt(x) - 4], [x - 56, alt(x + 14) - 4]], { w: 2.4, c: 'g', at: x, trail: true, dur: 30, over: 0 });
+  const stamps = [[3720, 'st. pete', '2018', -7], [4040, 'bali', 'indonesia', 6], [4380, 'lisbon', 'portugal', -4], [4700, 'brazil', '', 8], [5000, 'istanbul', 'türkiye', -6], [5300, 'kyiv', '2020', 5]];
+  for (const [sx, a, b, r] of stamps) {
+    const g = popG(sx, { at: sx - 120, dur: 120 });
+    const ig = el('g', { transform: `rotate(${r} ${sx + 75} -130)` }, g); const pp = P; P = ig;
+    L([[sx, -170], [sx + 150, -170], [sx + 150, -86], [sx, -86], [sx, -168]], { static: true, w: 3.4, over: 0 });
+    L([[sx + 7, -163], [sx + 143, -163], [sx + 143, -93], [sx + 7, -93], [sx + 7, -161]], { static: true, w: 1.6, c: 'g', over: 0 });
+    const t1 = el('text', { x: sx + 75, y: b ? -128 : -118, class: 'lbl', 'font-size': 30, 'text-anchor': 'middle', 'font-weight': 700 }); t1.textContent = a;
+    if (b) { const t2 = el('text', { x: sx + 75, y: -101, class: 'lbl g', 'font-size': 18, 'text-anchor': 'middle' }); t2.textContent = b; }
+    P = pp;
+  }
+  const pw = portrait ? 200 : 165;
+  polaroid(4160, top + 40, pw, pw, '/images/journey/lisbon.jpg', -6, 'lisbon. airborne.', { at: 4000 });
+  polaroid(4800, top + 30, pw, pw, '/images/journey/istanbul.jpg', 5, 'istanbul, 2020.', { at: 4650 });
+
+  /* ===== 4 · new york ===== */
+  // skyline, graphite, behind
+  let bx = 5720;
+  while (bx < 8150) {
+    const bw = 60 + rnd() * 70, bh = 140 + rnd() * 300;
+    if (bx > 6850 && bx < 7000) { // empire state-ish
+      L([[6880, 0], [6880, -380], [6900, -380], [6900, -450], [6920, -450], [6920, -520], [6930, -580], [6940, -520], [6940, -450], [6960, -450], [6960, -380], [6980, -380], [6980, 0]], { w: 2.4, c: 'g', at: 6700, over: 0 });
+      bx = 7000; continue;
+    }
+    L([[bx, 0], [bx, -bh], [bx + bw, -bh], [bx + bw, 0]], { w: 2.2, c: 'g', at: bx - 100, over: 0 });
+    for (let wy = -bh + 24; wy < -40; wy += 40) if (rnd() < .5) L([[bx + 14, wy], [bx + 22, wy]], { w: 2, c: 'g', at: bx - 80, over: 0 });
+    bx += bw + 6 + rnd() * 30;
+  }
+  // the el
+  L([[5860, -300], [7520, -300]], { w: 6, at: 5700 }); L([[5860, -280], [7520, -280]], { w: 3, at: 5720 });
+  for (let x = 5900; x < 7520; x += 170) { L([[x, -280], [x, 0]], { w: 4.5, at: x - 60 }); L([[x - 18, -280], [x, -255], [x + 18, -280]], { w: 2.4, at: x - 50, over: 0 }); }
+  dyn.train = el('g'); dyn.trainCars = [];
+  for (let i = 0; i < 3; i++) { const cg = el('g', {}, dyn.train); const ox = i * 150; L([[ox, -364], [ox + 140, -364], [ox + 140, -304], [ox, -304], [ox, -362]], { static: true, w: 4, over: 0, parent: cg }); for (let wx = ox + 14; wx < ox + 128; wx += 34) Rr(wx, -352, 22, 20, { static: true, w: 2.4, parent: cg }); C(ox + 30, -302, 7, { static: true, w: 3, parent: cg }); C(ox + 110, -302, 7, { static: true, w: 3, parent: cg }); dyn.trainCars.push(cg); }
+  const tsign = el('g', {}, dyn.train); C(-30, -336, 18, { static: true, w: 3, parent: tsign }); const nt = el('text', { x: -30, y: -326, class: 'lbl', 'font-size': 26, 'text-anchor': 'middle', 'font-weight': 700 }, tsign); nt.textContent = 'N';
+  dyn.speed = [0, 1, 2].map(i => L([[0, 0], [1, 0]], { static: true, w: 2.4, c: 'g', parent: dyn.train }));
+  dyn.rumble = el('text', { class: 'lbl', 'font-size': 30, 'font-weight': 700 }, dyn.train); dyn.rumble.textContent = 'rumble rumble';
+  T(5900, top + 120, '2020: landed in new york.', { size: 48, at: 5700 });
+  T(5900, top + 180, 'stayed.', { size: 48, at: 5800 });
+  Rr(6300, -262, 150, 40, { w: 3, at: 6150 }); T(6375, -232, 'astoria', { size: 26, anchor: 'middle', at: 6160 });
+  polaroid(7120, top + 30, pw, pw, '/images/journey/marathon.jpg', 4, 'nyc marathon, 2024. 3:47.', { at: 6950, capSize: 22 });
+  // finish line
+  const fl = 7780;
+  L([[fl - 110, 0], [fl - 110, -280]], { w: 5, at: 7500 }); L([[fl + 110, 0], [fl + 110, -280]], { w: 5, at: 7500 });
+  Rr(fl - 130, -330, 260, 56, { w: 4, at: 7520 }); T(fl, -290, 'finish', { size: 36, anchor: 'middle', weight: 700, at: 7530 });
+  dyn.tape = el('g'); dyn.tapeA = L([[0, 0], [1, 0]], { static: true, c: 'a', w: 10, parent: dyn.tape }); dyn.tapeB = L([[0, 0], [1, 0]], { static: true, c: 'a', w: 10, parent: dyn.tape });
+  dyn.fl = fl;
+  dyn.snap = sfx(fl + 40, -190, 'snap!', { at: fl + 10, trail: true, dur: 30 });
+
+  /* ===== 5 · the stage ===== */
+  const sA = 8300, sB = 9700, ct = top + 40;
+  L([[sA, ct], [sB, ct]], { w: 5, at: sA - 200 });
+  for (let x = sA; x < sB; x += 70) L([[x, ct], [x + 35, ct + 34], [x + 70, ct]], { w: 3.5, at: x - 150, over: 0 });
+  for (const [a, dir] of [[sA, 1], [sB, -1]]) for (let i = 0; i < 4; i++) { const x = a + dir * (i * 30 + 10); const pts = []; for (let y = ct; y <= 0; y += 40) pts.push([x + dir * 10 * Math.sin((y - ct) / 60 + i), y]); L(pts, { w: i ? 2.6 : 4, c: i > 1 ? 'g' : '', amp: .8, at: a - 150 + i * 10 }); }
+  L([[sA, 6], [sB, 6]], { w: 6, at: sA - 100 }); L([[sA, 26], [sB, 26]], { w: 3, at: sA - 80 });
+  for (let x = sA + 40; x < sB; x += 64) { const r = 20 + rnd() * 6; L([[x - r, 130], ...Array.from({ length: 9 }, (_, i) => [x - r * Math.cos(i / 8 * Math.PI), 96 - r * Math.sin(i / 8 * Math.PI)]), [x + r, 130]], { w: 2.4, c: 'g', at: x - 100, over: 0, step: 99 }); }
+  const fpW = portrait ? 300 : 280, fpH = fpW * 0.72;
+  polaroid(8560, top + 140, fpW, fpH, '/images/journey/firstplay.jpg', -3, 'that’s me, in my first play.', { at: 8380, capSize: 22 });
+  T(9040, top + 170, 'went to acting school.', { size: 44, at: 8800 });
+  T(9040, top + 225, 'meisner. the real thing.', { size: 30, c: 'g', at: 8850 });
+  dyn.spot = el('g'); dyn.spotP = [];
+  for (let i = 0; i < 7; i++) dyn.spotP.push(L([[0, 0], [1, 0]], { static: true, c: 'a', w: 15, parent: dyn.spot }));
+  dyn.ct = ct;
+  dyn.clap = el('text', { class: 'lbl', 'font-size': 30, 'font-weight': 700 }); dyn.clap.textContent = 'clap clap clap';
+
+  /* ===== 6 · the leap ===== */
+  T(9960, top + 120, 'dec 1, 2026.', { size: 48, at: 9800 });
+  T(9960, top + 178, 'put the keys on the desk.', { size: 40, at: 9850 });
+  // calendar page
+  Rr(9990, -470, 130, 150, { w: 4, at: 9850 }); L([[9990, -438], [10120, -438]], { w: 3, at: 9860 });
+  T(10055, -446, 'dec', { size: 22, anchor: 'middle', at: 9870 }); T(10055, -350, '1', { size: 70, anchor: 'middle', weight: 700, at: 9880 });
+  for (const k of [10020, 10090]) L([[k, -482], [k, -460]], { w: 3, at: 9870 });
+  // desk
+  L([[10160, -120], [10500, -120]], { w: 6, at: 9950 }); L([[10180, -120], [10180, 0]], { w: 4, at: 9960 }); L([[10480, -120], [10480, 0]], { w: 4, at: 9960 });
+  Rr(10200, -110, 80, 60, { w: 3, at: 9970 }); // drawer
+  // hook
+  L([[10330, -330], [10330, -310], [10340, -300]], { w: 3.5, at: 9990 });
+  dyn.keys = el('g'); C(0, 0, 13, { static: true, w: 3.5, parent: dyn.keys }); L([[8, 10], [34, 34], [30, 40], [38, 40], [40, 44]], { static: true, w: 3.5, parent: dyn.keys, over: 0 }); L([[-6, 12], [-14, 40], [-6, 46]], { static: true, w: 3, parent: dyn.keys, over: 0 });
+  dyn.keyTag = L([[-22, 6], [-40, 22], [-30, 30]], { static: true, c: 'a', w: 12, parent: dyn.keys });
+  dyn.clink = el('text', { class: 'lbl', 'font-size': 30, 'font-weight': 700 }); dyn.clink.textContent = 'clink.';
+  // door
+  Rr(10620, -290, 130, 290, { w: 4.5, at: 10350 }); L([[10620, -290], [10580, -270], [10580, -10], [10620, 0]], { w: 3, c: 'g', at: 10360, over: 0 });
+  T(10560, -330, 'out the door →', { size: 30, at: 10380 });
+
+  /* ===== 7 · the show ===== */
+  const sx0 = 11050, sy0 = top + 40;
+  L([[sx0 + 60, top - 80], [sx0 + 60, sy0]], { w: 2.4, c: 'g', at: 10850 }); L([[sx0 + 560, top - 80], [sx0 + 560, sy0]], { w: 2.4, c: 'g', at: 10860 });
+  Rr(sx0, sy0, 620, 200, { w: 5, at: 10870 }); Rr(sx0 + 12, sy0 + 12, 596, 176, { w: 2, c: 'g', at: 10880 });
+  scribble(sx0 + 190, sy0 + 34, 240, 52, { at: 10950, w: 16, gap: 11 });
+  T(sx0 + 310, sy0 + 50, 'the', { size: 30, anchor: 'middle', at: 10900 });
+  T(sx0 + 310, sy0 + 112, 'walk with wade', { size: 66, anchor: 'middle', weight: 700, at: 10920 });
+  T(sx0 + 310, sy0 + 166, 'show', { size: 40, anchor: 'middle', at: 10960 });
+  T(sx0 + 20, sy0 + 270, 'i walk new york and talk.', { size: 40, at: 11000 });
+  T(sx0 + 20, sy0 + 322, 'live. no script.', { size: 40, at: 11050 });
+  // live dot
+  const liveO = el('g', { transform: `translate(${sx0 + 520} ${sy0 + 230})` }); dyn.live = el('g', {}, liveO); el('circle', { cx: 0, cy: 0, r: 9, class: 'f' }, dyn.live); const lt = el('text', { x: 18, y: 10, class: 'lbl', 'font-size': 28, 'font-weight': 700 }, dyn.live); lt.textContent = 'live';
+  reg(dyn.live, 'pop', { at: 11000 }, 0); dyn.live.classList.add('pop');
+  const bubbles = [[11720, -470, 'hi from germany!'], [11960, -560, 'south carolina says hey'], [12230, -440, 'where are you now??'], [12450, -580, 'is that the N train?'], [12700, -470, 'say hi to jellie!']];
+  dyn.bubbles = bubbles.map(([x, y, s]) => bubble(x, portrait ? y - 60 : y, s, { at: x - 260, dur: 80 }));
+  // street stuff
+  for (const lpx of [11500, 12380]) { L([[lpx, 0], [lpx, -330], [lpx + 10, -350], [lpx + 50, -350]], { w: 5, at: lpx - 200 }); L([[lpx + 34, -350], [lpx + 64, -350], [lpx + 56, -330], [lpx + 42, -330], [lpx + 34, -350]], { w: 3, at: lpx - 190, over: 0 }); }
+  L([[12050, 0], [12050, -60], [12062, -76], [12088, -76], [12100, -60], [12100, 0]], { w: 4.5, at: 11850, over: 0 }); L([[12036, -46], [12114, -46]], { w: 3.5, at: 11860 });
+  for (const tx of [12880, 13020]) { L([[tx, 0], [tx, -150]], { w: 5, at: tx - 250 }); C(tx, -210, 70, { w: 2.6, c: 'g', at: tx - 240, sq: .8 }); C(tx - 30, -230, 40, { w: 2.2, c: 'g', at: tx - 235 }); }
+
+  /* ===== 8 · the workshop ===== */
+  T(13150, top + 120, 'i also make little things.', { size: 48, at: 13000 });
+  T(13150, top + 172, '(tap one)', { size: 28, c: 'g', at: 13050 });
+  const sy = -300;
+  L([[13250, sy], [14860, sy]], { w: 6, at: 13050 });
+  for (const kx of [13320, 14080, 14800]) L([[kx, sy], [kx, sy + 40], [kx + 40, sy]], { w: 3, at: kx - 200, over: 0 });
+  const thing = (x, href, title, sub, draw) => {
+    const a = el('a', { href, target: href.startsWith('http') ? '_blank' : '_self', rel: 'noopener' });
+    const pop = popG(x, { at: x - 260, dur: 100 }, a);
+    const wg = el('g', { class: 'wig' }, pop); const pp = P; P = wg; draw(x); P = pp;
+    el('rect', { x: x - 110, y: sy - 220, width: 220, height: 300, fill: 'transparent' }, a);
+    T(x, sy + 34, title, { size: 28, anchor: 'middle', weight: 700, at: x - 230, parent: a });
+    T(x, sy + 62, sub, { size: 20, anchor: 'middle', c: 'g', at: x - 220, parent: a });
+  };
+  thing(13450, 'https://apps.apple.com/app/id6811378880', 'name that face', 'an iphone game', x => {
+    L([[x - 46, sy - 6], [x - 46, sy - 176], [x + 46, sy - 176], [x + 46, sy - 6], [x - 44, sy - 6]], { static: true, w: 5, over: 0 });
+    C(x, sy - 100, 28, { static: true, w: 3.5 }); el('circle', { cx: x - 10, cy: sy - 106, r: 3.5, class: 'f' }); el('circle', { cx: x + 10, cy: sy - 106, r: 3.5, class: 'f' });
+    L([[x - 12, sy - 88], [x, sy - 82], [x + 12, sy - 88]], { static: true, w: 3 }); T(x + 28, sy - 132, '?', { size: 40, weight: 700, static: true, t: 0, dur: .01 });
+    L([[x - 10, sy - 20], [x + 10, sy - 20]], { static: true, w: 3 });
+  });
+  thing(13870, '/support/inkbell.html', 'inkbell', 'a typewriter for the mac', x => {
+    L([[x - 80, sy - 4], [x - 62, sy - 70], [x + 62, sy - 70], [x + 80, sy - 4], [x - 78, sy - 4]], { static: true, w: 5, over: 0 });
+    for (let r = 0; r < 2; r++) for (let k = -3; k <= 3; k++) el('circle', { cx: x + k * 18 + r * 9 - 4, cy: sy - 46 + r * 20, r: 4, class: 'f' });
+    L([[x - 46, sy - 70], [x - 46, sy - 150], [x + 46, sy - 150], [x + 46, sy - 70]], { static: true, w: 3.5, over: 0 });
+    for (let k = 0; k < 3; k++) L([[x - 30, sy - 132 + k * 18], [x + 10 + k * 6, sy - 132 + k * 18]], { static: true, w: 2, c: 'g' });
+    // little bell
+    C(x + 72, sy - 104, 11, { static: true, w: 3 });
+  });
+  thing(14300, '/habits/', 'the habit stack', 'one habit, all of 2027', x => {
+    const bl = [[0, 60], [-6, 60], [8, 60], [0, 60]];
+    bl.forEach(([dx, w], i) => Rr(x - w + dx - 10, sy - 8 - (i + 1) * 40, w * 2 + 20, 38, { static: true, w: 4 }));
+    T(x - 2, sy - 138, '2027', { size: 30, anchor: 'middle', weight: 700, static: true, t: 0, dur: .01 });
+  });
+  thing(14720, '/letter/', "wade’s letter", 'mail from me', x => {
+    L([[x - 70, sy - 8], [x - 70, sy - 104], [x + 70, sy - 104], [x + 70, sy - 8], [x - 68, sy - 8]], { static: true, w: 5, over: 0 });
+    L([[x - 70, sy - 104], [x, sy - 54], [x + 70, sy - 104]], { static: true, w: 3.5, over: 0 });
+    scribble(x + 34, sy - 96, 28, 30, { static: true, w: 10, gap: 6, at: 0 });
+    Rr(x + 32, sy - 98, 32, 34, { static: true, w: 2 });
+  });
+
+  /* ===== 9 · home ===== */
+  const hb = 15150;
+  L([[hb, 0], [hb, -640], [hb + 520, -640], [hb + 520, 0]], { w: 5, at: 14900, over: 0 });
+  L([[hb - 16, -640], [hb + 536, -640]], { w: 6, at: 14920 });
+  for (let y = -600; y < -20; y += 46) for (let x = hb + 30 + (y / 46 % 2 ? 0 : 30); x < hb + 500; x += 120) if (rnd() < .55) L([[x, y], [x + 34, y]], { w: 2, c: 'g', at: x - 250, over: 0 });
+  Rr(hb + 140, -500, 240, 170, { w: 5, at: 14960 }); L([[hb + 260, -500], [hb + 260, -330]], { w: 3, at: 14970 }); L([[hb + 120, -330], [hb + 400, -330]], { w: 6, at: 14980 });
+  Rr(hb + 200, -190, 120, 190, { w: 4.5, at: 15000 }); el('circle', { cx: hb + 300, cy: -95, r: 5, class: 'f' });
+  // cats in the window
+  dyn.tails = [];
+  for (const [cx, name, dx] of [[hb + 200, 'jellie', -1], [hb + 320, 'tuna', 1]]) {
+    L([[cx - 26, -332], [cx - 30, -380], [cx - 18, -410]], { w: 4, at: 15000, over: 0 });
+    L([[cx + 26, -332], [cx + 30, -380], [cx + 18, -410]], { w: 4, at: 15000, over: 0 });
+    C(cx, -426, 24, { w: 4, at: 15010 });
+    L([[cx - 20, -440], [cx - 16, -464], [cx - 4, -448]], { w: 3.5, at: 15020, over: 0 }); L([[cx + 4, -448], [cx + 16, -464], [cx + 20, -440]], { w: 3.5, at: 15020, over: 0 });
+    el('circle', { cx: cx - 8, cy: -428, r: 3, class: 'f' }); el('circle', { cx: cx + 8, cy: -428, r: 3, class: 'f' });
+    const tg = el('g'); dyn.tails.push({ g: tg, p: L([[0, 0], [1, 0]], { static: true, w: 4, parent: tg }), x: cx + 26 * dx, dx });
+    T(cx + dx * 40, -540 - (dx > 0 ? 0 : 30), name, { size: 28, anchor: 'middle', at: 15040 });
+    arrow(cx + dx * 40, -560 - (dx > 0 ? 0 : 30) + 30, cx + dx * 8, -460, { at: 15050, bend: dx * 14, head: 10, w: 2 });
+  }
+  T(hb + 600, top + 120, 'home base: astoria, queens.', { size: 44, at: 15100 });
+  T(hb + 600, top + 172, 'jellie and tuna run the place.', { size: 32, c: 'g', at: 15150 });
+
+  /* ===== the end: come walk with me ===== */
+  const ex = portrait ? XEND - FX + 40 : XEND + 140, ey = portrait ? -760 : top + 290, E0 = XEND - 300;
+  T(ex, ey, 'come walk with me.', { size: portrait ? 44 : 72, weight: 700, at: E0, trail: true, dur: 120 });
+  scribble(ex + (portrait ? 130 : 210), ey + 12, portrait ? 150 : 230, 12, { at: E0 + 80, trail: true, w: 16 });
+  const btns = [['instagram', 'https://instagram.com/wadesellers'], ['the letter', '/letter/'], ['habit stack', '/habits/']];
+  btns.forEach(([s, href], i) => {
+    const bx2 = portrait ? ex : ex + i * 220, by2 = portrait ? ey + 50 + i * 92 : ey + 50;
+    const a = el('a', { href, target: href.startsWith('http') ? '_blank' : '_self', rel: 'noopener' });
+    const pg = popG(bx2, { at: E0 + 60 + i * 40, trail: true, dur: 60 }, a); const wg = el('g', { class: 'wig' }, pg); const pp = P; P = wg;
+    L([[bx2, by2], [bx2 + 196, by2 + 2], [bx2 + 194, by2 + 70], [bx2 + 2, by2 + 68], [bx2, by2 + 2]], { static: true, w: 4, over: 2 });
+    const t = el('text', { x: bx2 + 98, y: by2 + 46, class: 'lbl', 'font-size': 30, 'text-anchor': 'middle', 'font-weight': 700 }); t.textContent = s; P = pp;
+    el('rect', { x: bx2, y: by2, width: 196, height: 70, fill: 'transparent' }, a);
+  });
+  const ay = portrait ? ey + 360 : ey + 170;
+  const a2 = el('a', { href: '/arcade/' });
+  T(ex, ay, 'p.s. the old arcade still lives here →', { size: portrait ? 22 : 26, c: 'g', at: E0 + 160, trail: true, dur: 60, parent: a2 });
+  el('rect', { x: ex, y: ay - 30, width: 420, height: 40, fill: 'transparent' }, a2);
+
+  /* figure + vehicles live on top */
+  dyn.boat = el('g'); dyn.plane = el('g'); dyn.fig = el('g'); dyn.shadow = L([[-30, 4], [30, 4]], { static: true, w: 3, c: 'g' });
+  dyn.fig.style.cursor = 'pointer';
+  buildBoat(); buildPlane(); buildFigure();
+  dyn.fig.addEventListener('click', () => { if (jumpT < 0) jumpT = 0; });
+  cam.appendChild(dyn.boat); cam.appendChild(dyn.shadow); cam.appendChild(dyn.plane); cam.appendChild(dyn.fig);
+  cam.insertBefore(dyn.spot, cam.firstChild);
+  for (const it of items) it.last = -1;
+  measureText();
+}
+
+function buildBoat() {
+  const p = P; P = dyn.boat;
+  L([[-170, -30], [170, -30], [140, 26], [-130, 26], [-168, -28]], { static: true, w: 5.5, over: 0 });
+  Rr(-130, -120, 90, 90, { static: true, w: 4.5 }); Rr(-118, -104, 28, 24, { static: true, w: 2.5 }); Rr(-80, -104, 28, 24, { static: true, w: 2.5 });
+  L([[-86, -120], [-86, -200]], { static: true, w: 3.5 }); L([[-86, -200], [-48, -190], [-86, -178]], { static: true, w: 2.6, over: 0 });
+  L([[40, -26], [76, 22]], { static: true, c: 'a', w: 16 }); L([[70, -26], [94, 8]], { static: true, w: 3.2 });
+  const t = el('text', { x: -20, y: 12, class: 'lbl', 'font-size': 20, 'font-weight': 700 }); t.textContent = 'u.s.c.g.';
+  L([[150, -30], [150, -60], [-40, -60]], { static: true, w: 2.6, c: 'g', over: 0 }); // rail
+  P = p;
+}
+function buildPlane() {
+  const p = P; P = dyn.plane;
+  L([[-120, -6], [-40, -20], [70, -20], [108, -4], [70, 14], [-40, 14], [-120, 2], [-118, -6]], { static: true, w: 5, over: 0, amp: .8 });
+  L([[-112, -4], [-138, -50], [-114, -50], [-86, -12]], { static: true, w: 4, over: 0 });
+  L([[-20, 4], [30, 40], [56, 40], [24, 2]], { static: true, w: 4, over: 0 });
+  L([[-10, -20], [6, -48], [40, -48], [56, -20]], { static: true, w: 2.6, c: 'g', over: 0 }); // windscreen
+  dyn.prop = L([[110, -40], [110, 34]], { static: true, w: 4 });
+  dyn.pilot = el('g');
+  dyn.scarf = L([[0, 0], [1, 0]], { static: true, c: 'a', w: 10, parent: dyn.pilot });
+  dyn.pilotHead = C(0, 0, 20, { static: true, w: 5.5, parent: dyn.pilot });
+  dyn.pilotEye = el('circle', { r: 3.6, class: 'f' }, dyn.pilot);
+  P = p;
+}
+const fig = {};
+function buildFigure() {
+  const p = P; P = dyn.fig;
+  fig.pack = L([[0, 0], [1, 0]], { static: true, w: 3, c: 'g' });
+  fig.legB = el('path', { class: 'k g', 'stroke-width': 5 }); fig.armB = el('path', { class: 'k g', 'stroke-width': 5 });
+  fig.body = el('path', { class: 'k', 'stroke-width': 7 });
+  fig.legF = el('path', { class: 'k', 'stroke-width': 7 }); fig.armF = el('path', { class: 'k', 'stroke-width': 7 });
+  fig.head = el('path', { class: 'k', 'stroke-width': 6.5 });
+  fig.hair = el('path', { class: 'k', 'stroke-width': 3 });
+  fig.eye = el('circle', { r: 4, class: 'f' });
+  fig.smile = el('path', { class: 'k', 'stroke-width': 3 });
+  fig.stick = el('path', { class: 'k', 'stroke-width': 4 });
+  fig.phone = el('path', { class: 'k', 'stroke-width': 4 });
+  el('rect', { x: -50, y: -220, width: 100, height: 230, fill: 'transparent' });
+  P = p;
+}
+
+/* ---------- reveal ---------- */
+let textW = new Map();
+function measureText() { for (const it of items) if (it.k === 'write') { try { textW.set(it, it.e.getBBox()); } catch (e) { } } }
+
+function updateItems(X, now) {
+  for (const it of items) {
+    let r;
+    if (it.t != null) r = clamp((now - it.t) / it.dur);
+    else r = clamp((X + LEAD - (it.at + (it.trail ? LEAD : 0))) / it.dur);
+    if (r === it.last) continue;
+    it.last = r;
+    if (it.k === 'draw') { it.e.style.strokeDashoffset = 1 - r; it.e.style.opacity = r > 0.002 ? 1 : 0; }
+    else if (it.k === 'write') {
+      const bb = textW.get(it); if (!bb) continue;
+      it.rect.setAttribute('x', bb.x - 6); it.rect.setAttribute('width', (bb.width + 14) * r); it.rect.setAttribute('y', bb.y - 20); it.rect.setAttribute('height', bb.height + 40);
+    } else if (it.k === 'pop') {
+      const s = r <= 0 ? 0 : ease(r) * 1 + Math.sin(r * Math.PI) * .12;
+      it.e.style.opacity = r > 0 ? 1 : 0; it.e.style.transform = `scale(${s.toFixed(3)}) rotate(${((1 - r) * -8).toFixed(1)}deg)`;
+    }
+  }
+}
+
+/* ---------- figure pose ---------- */
+const pt = (x, y) => f1(x) + ' ' + f1(y);
+function limb(ax, ay, a1, l1, a2, l2) { const kx = ax + Math.sin(a1) * l1, ky = ay + Math.cos(a1) * l1; return ['M' + pt(ax, ay) + 'L' + pt(kx, ky) + 'L' + pt(kx + Math.sin(a2) * l2, ky + Math.cos(a2) * l2), kx + Math.sin(a2) * l2, ky + Math.cos(a2) * l2]; }
+function circ(cx, cy, r, j) { let d = ''; const n = 18, a0 = j * 2.1; for (let i = 0; i <= n + 1; i++) { const a = a0 + i / n * (Math.PI * 2 + .3); d += (i ? 'L' : 'M') + pt(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } return d; }
+
+function poseFigure(st) {
+  const { ph, moving, mode, idle, now, gear, bowing, waving, salute } = st;
+  const sw = moving ? Math.sin(ph) : 0;
+  const bob = moving ? Math.abs(Math.cos(ph)) * 5 : Math.sin(now * 2) * 1.2;
+  const hipY = -92 - bob + (bowing ? 6 : 0);
+  const lean = bowing ? 0.9 * bowing : (moving ? .06 : 0);
+  const shX = Math.sin(lean) * 62, shY = hipY - Math.cos(lean) * 62;
+  const nkX = Math.sin(lean) * 74, nkY = hipY - Math.cos(lean) * 74;
+  const hdX = Math.sin(lean) * 98, hdY = hipY - Math.cos(lean) * 98;
+  fig.body.setAttribute('d', 'M' + pt(0, hipY) + 'L' + pt(nkX, nkY));
+  // legs
+  const a = .5 * sw, bend = moving ? .7 : 0;
+  const lf = limb(0, hipY, a + (moving ? 0 : .2), 47, a + (moving ? 0 : .2) - bend * Math.max(0, -Math.cos(ph)), 47);
+  const lb = limb(0, hipY, -a - (moving ? 0 : .2), 47, -a - (moving ? 0 : .2) - bend * Math.max(0, Math.cos(ph)), 47);
+  fig.legF.setAttribute('d', lf[0]); fig.legB.setAttribute('d', lb[0]);
+  // arms
+  let armF, armB;
+  if (gear) { // holding the phone stick out front
+    const hx = shX + 40, hy = shY + 26;
+    armF = 'M' + pt(shX, shY) + 'L' + pt(shX + 22, shY + 30) + 'L' + pt(hx, hy);
+    fig.stick.setAttribute('d', 'M' + pt(hx, hy) + 'L' + pt(hx + 36, hy - 52));
+    const px = hx + 36, py = hy - 52;
+    fig.phone.setAttribute('d', 'M' + pt(px - 6, py - 30) + 'L' + pt(px + 14, py - 28) + 'L' + pt(px + 12, py + 6) + 'L' + pt(px - 8, py + 4) + 'Z');
+    fig.pack.setAttribute('d', 'M' + pt(shX - 8, shY + 4) + 'L' + pt(shX - 36, shY + 8) + 'L' + pt(-40, hipY - 6) + 'L' + pt(-6, hipY - 4));
+  } else {
+    fig.stick.setAttribute('d', ''); fig.phone.setAttribute('d', ''); fig.pack.setAttribute('d', '');
+    if (waving) { const w = Math.sin(now * 9) * .35; armF = limb(shX, shY, Math.PI - .5 + w, 34, Math.PI - .2 + w * 1.6, 32)[0]; }
+    else if (salute) { armF = 'M' + pt(shX, shY) + 'L' + pt(shX + 26, shY - 6) + 'L' + pt(hdX + 18, hdY - 10); }
+    else if (bowing) { armF = limb(shX, shY, .2, 34, .1, 32)[0]; }
+    else armF = limb(shX, shY, -.5 * sw + .08, 34, -.5 * sw + .45, 32)[0];
+  }
+  armB = bowing ? limb(shX, shY, -.1, 34, -.2, 32)[0] : limb(shX, shY, .5 * sw - .08, 34, .5 * sw + .3, 32)[0];
+  fig.armF.setAttribute('d', armF); fig.armB.setAttribute('d', armB);
+  // head
+  const j = Math.floor(now * 12) % 3;
+  fig.head.setAttribute('d', circ(hdX, hdY, 22, j));
+  fig.hair.setAttribute('d', 'M' + pt(hdX - 16, hdY - 16) + 'L' + pt(hdX - 12, hdY - 24) + 'M' + pt(hdX - 4, hdY - 21) + 'L' + pt(hdX, hdY - 29) + 'M' + pt(hdX + 8, hdY - 20) + 'L' + pt(hdX + 13, hdY - 27));
+  const blink = (now % 3.7) < .12;
+  fig.eye.setAttribute('cx', hdX + 9); fig.eye.setAttribute('cy', hdY - 4); fig.eye.setAttribute('r', blink ? 1 : 4);
+  fig.smile.setAttribute('d', 'M' + pt(hdX + 3, hdY + 8) + 'Q' + pt(hdX + 10, hdY + 14) + ' ' + pt(hdX + 17, hdY + 6));
+  const hideLegs = mode !== 'walk' && mode !== 'boat';
+  fig.legF.style.display = fig.legB.style.display = hideLegs ? 'none' : '';
+}
+
+/* ---------- loop ---------- */
+let cur = 0, X = X0, prevX = X0, lastMove = 0, steps = 0, dir = 1, jumpT = -1, t0 = performance.now(), last = t0, boilI = 0, boilT = 0, slow = 0, frames = 0, boilOn = !reduce;
+const chapEl = document.getElementById('chap'), stepsEl = document.getElementById('steps'), hint = document.getElementById('hint');
+let lastChap = -1;
+
+function target() { const max = document.documentElement.scrollHeight - innerHeight; return max > 0 ? clamp(scrollY / max) : 0; }
+
+function frame(ms) {
+  const now = (ms - t0) / 1000, dt = Math.min(.05, (ms - last) / 1000); last = ms;
+  // perf watchdog: drop the boil if the device is struggling
+  frames++; if (dt > .034) slow++; if (frames === 90 && slow > 45 && boilOn) { boilOn = false; inkL.removeAttribute('filter'); }
+  const tg = target();
+  cur += (tg - cur) * (1 - Math.pow(.0008, dt));
+  if (Math.abs(tg - cur) < 1e-5) cur = tg;
+  X = X0 + cur * LEN;
+  const dX = X - prevX; prevX = X;
+  const moving = Math.abs(dX) > .25;
+  if (moving) { lastMove = now; dir = dX > 0 ? 1 : -1; steps += Math.abs(dX) / 46; }
+  const idle = now - lastMove;
+
+  cam.setAttribute('transform', `translate(${f1(FX - X)} ${f1(GY)})`);
+  cam2.setAttribute('transform', `translate(${f1(FX - X)} ${f1(GY)})`);
+
+  if (boilOn && ms - boilT > 110) { boilT = ms; boilI = (boilI + 1) % 3; inkL.setAttribute('filter', `url(#b${boilI})`); }
+  updateItems(X, now);
+
+  // mode
+  let mode = 'walk';
+  if (X > Z.boatA - 40 && X < Z.boatB + 40) mode = 'boat';
+  if (X > Z.planeA && X < Z.planeB) mode = 'plane';
+  const gear = X > Z.gear;
+
+  // jump
+  let jy = 0; if (jumpT >= 0) { jumpT += dt; const u = jumpT / .55; jy = -Math.sin(Math.min(1, u) * Math.PI) * 70; if (u >= 1) jumpT = -1; }
+
+  // boat
+  const bob = Math.sin(now * 2.2) * 4;
+  const boatX = clamp(X + 20, Z.boatA, Z.boatB);
+  const onBoat = mode === 'boat' && X > Z.boatA - 40;
+  dyn.boat.style.display = (X > Z.seaA - 900 && X < Z.seaB + 900) ? '' : 'none';
+  dyn.boat.setAttribute('transform', `translate(${f1(boatX)} ${f1(bob)}) rotate(${(Math.sin(now * 1.6) * 1.5).toFixed(2)})`);
+
+  // figure position
+  let fy = deckY(X) + jy;
+  if (onBoat && X > Z.boatA && X < Z.boatB) fy = -30 + bob + jy;
+  const ph = X / 22;
+  const inStage = X > Z.stageA && X < Z.stageB;
+  const bowing = inStage && idle > .6 ? clamp((idle - .6) * 2) * (0.5 + 0.5 * Math.sin(Math.min(Math.PI / 2, (idle - .6) * 3))) : 0;
+  const atStart = X < X0 + 60, atEnd = X > XEND - 60;
+  poseFigure({ ph, moving: moving && mode !== 'plane', mode, idle, now, gear, bowing, waving: (atStart || atEnd) && !moving && idle > .3, salute: onBoat && !moving && idle > .5 });
+
+  if (mode === 'plane') {
+    const ay = alt(X), slope = (alt(X + 6) - alt(X - 6)) / 12;
+    dyn.plane.style.display = ''; dyn.fig.style.display = 'none';
+    dyn.plane.setAttribute('transform', `translate(${f1(X)} ${f1(ay - 40 + Math.sin(now * 3) * 2)}) rotate(${(Math.atan(slope) * 57.3).toFixed(1)}) scale(${dir * 1.35} 1.35)`);
+    dyn.prop.setAttribute('d', 'M' + pt(110, -38 * Math.cos(now * 40)) + 'L' + pt(110, 38 * Math.cos(now * 40)));
+    dyn.pilotHead.setAttribute('transform', 'translate(20 -46)'); dyn.pilotEye.setAttribute('cx', 30); dyn.pilotEye.setAttribute('cy', -50);
+    const sc = []; for (let i = 0; i <= 6; i++) sc.push(pt(8 - i * 16, -30 + Math.sin(now * 14 - i) * (2 + i * 1.6)));
+    dyn.scarf.setAttribute('d', 'M' + sc.join('L'));
+    dyn.shadow.style.display = 'none';
+  } else {
+    dyn.plane.style.display = 'none'; dyn.fig.style.display = '';
+    dyn.fig.setAttribute('transform', `translate(${f1(X)} ${f1(fy)}) scale(${dir} 1)`);
+    dyn.shadow.style.display = onBoat || deckY(X) ? 'none' : '';
+    dyn.shadow.setAttribute('transform', `translate(${f1(X)} 0) scale(${(1 - Math.abs(jy) / 160).toFixed(2)} 1)`);
+  }
+
+  const near = (n, c) => { const v = Math.abs(X - c) < 2200; n.style.display = v ? '' : 'none'; return v; };
+  // lighthouse beam
+  if (near(dyn.beam, dyn.lamp[0])) {
+    const [lx, ly] = dyn.lamp, a = now * 1.4;
+    for (let i = 0; i < 2; i++) { const aa = a + (i ? .22 : -.22), dx = Math.cos(aa), sy2 = Math.sin(aa) * .35; dyn.beamP[i].setAttribute('d', 'M' + pt(lx + dx * 34, ly + sy2 * 10) + 'L' + pt(lx + dx * 260, ly + sy2 * 120)); }
+  }
+
+  // train
+  if (near(dyn.train, 6700)) {
+    const span = 1660 + 700, tx = 5860 - 470 + ((now * 260) % span);
+    dyn.train.setAttribute('transform', `translate(${f1(tx)} 0)`);
+    const vis = clamp((tx + 450 - 5860) / 200) * clamp((7520 - tx) / 200);
+    dyn.train.style.opacity = vis.toFixed(2);
+    dyn.speed.forEach((p, i) => p.setAttribute('d', 'M' + pt(-70 - i * 14, -350 + i * 18) + 'L' + pt(-150 - i * 22, -350 + i * 18)));
+    dyn.rumble.setAttribute('x', 60); dyn.rumble.setAttribute('y', -390); dyn.rumble.setAttribute('transform', 'rotate(-6 60 -390)');
+  }
+
+  // finish tape
+  if (near(dyn.tape, dyn.fl)) {
+    const fl = dyn.fl, broken = X > fl - 6;
+    if (!broken) { dyn.tapeA.setAttribute('d', 'M' + pt(fl - 110, -110) + 'Q' + pt(fl, -98 + Math.sin(now * 3) * 4) + ' ' + pt(fl + 110, -110)); dyn.tapeB.setAttribute('d', ''); }
+    else { const s = Math.sin(now * 4) * 6; dyn.tapeA.setAttribute('d', 'M' + pt(fl - 110, -110) + 'Q' + pt(fl - 80, -60) + ' ' + pt(fl - 90 + s, -20)); dyn.tapeB.setAttribute('d', 'M' + pt(fl + 110, -110) + 'Q' + pt(fl + 80, -60) + ' ' + pt(fl + 90 - s, -20)); }
+  }
+
+  // spotlight
+  if (inStage) {
+    dyn.spot.style.display = '';
+    const cx = X, topY = dyn.ct + 40, w = 120;
+    dyn.spotP.forEach((p, i) => { const u = i / 6; p.setAttribute('d', 'M' + pt(cx - 30 + u * 60, topY) + 'L' + pt(cx - w + u * w * 2, 0)); });
+    dyn.clap.style.display = bowing > .4 ? '' : 'none';
+    dyn.clap.setAttribute('x', X + 70); dyn.clap.setAttribute('y', 70 + Math.sin(now * 12) * 3);
+  } else { dyn.spot.style.display = 'none'; dyn.clap.style.display = 'none'; }
+
+  // keys
+  dyn.clink.style.display = 'none';
+  if (near(dyn.keys, 10300)) {
+    const r = clamp((X - 10250) / 70), e2 = r < 1 ? r * r : 1, bounce = r >= 1 ? 0 : 0;
+    const kx = 10330 + r * 30, ky = lerp(-288, -136, e2) + bounce;
+    dyn.keys.setAttribute('transform', `translate(${f1(kx)} ${f1(ky)}) rotate(${f1(r * 70)})`);
+    const showClink = r >= 1 && X < 10520;
+    dyn.clink.style.display = showClink ? '' : 'none'; dyn.clink.setAttribute('x', 10380); dyn.clink.setAttribute('y', -170); dyn.clink.setAttribute('transform', 'rotate(-8 10380 -170)');
+  }
+
+  // bubbles bob
+  if (X > 10800 && X < 13800) for (const b of dyn.bubbles) b.setAttribute('transform', `translate(0 ${f1(Math.sin(now * 1.7 + b._bob.ph) * 5)})`);
+
+  // cat tails
+  for (const t of dyn.tails) near(t.g, 15400);
+  if (X > 14000) for (const t of dyn.tails) { const s = Math.sin(now * 2.4 + t.dx) * 16; t.p.setAttribute('d', 'M' + pt(t.x, -336) + 'Q' + pt(t.x + t.dx * 30, -320) + ' ' + pt(t.x + t.dx * 36 + s, -300)); }
+
+  // hud
+  let ci = 0; for (let i = 0; i < CHAPTERS.length; i++) if (X >= CHAPTERS[i][0]) ci = i;
+  if (ci !== lastChap) { lastChap = ci; chapEl.style.opacity = 0; setTimeout(() => { chapEl.textContent = `ch. ${ci + 1} · ${CHAPTERS[ci][1]}`; chapEl.style.opacity = 1; }, 160); }
+  stepsEl.textContent = Math.round(steps).toLocaleString() + ' steps';
+  hint.style.opacity = cur > 0.012 ? 0 : (now > 2.6 ? 1 : 0);
+
+  requestAnimationFrame(frame);
+}
+
+function coils() {
+  const c = document.getElementById('coils'); c.innerHTML = '';
+  const w = innerWidth, n = Math.floor(w / 46);
+  c.setAttribute('viewBox', `0 0 ${w} 44`);
+  for (let i = 0; i < n; i++) {
+    const x = (w - (n - 1) * 46) / 2 + i * 46;
+    el('ellipse', { cx: x, cy: 30, rx: 6, ry: 6.5, fill: '#2b2724', opacity: .82 }, c);
+    el('path', { d: `M${x - 3} 30 C ${x - 12} 6, ${x + 12} -2, ${x + 6} 22`, fill: 'none', stroke: '#8d8a86', 'stroke-width': 3.2, 'stroke-linecap': 'round' }, c);
+    el('path', { d: `M${x - 3} 30 C ${x - 10} 8, ${x + 10} 0, ${x + 5} 20`, fill: 'none', stroke: '#d6d3cf', 'stroke-width': 1.2, 'stroke-linecap': 'round' }, c);
+  }
+}
+
+let lastPortrait = null;
+function resize() {
+  measure(); coils();
+  if (portrait !== lastPortrait || !items.length) { lastPortrait = portrait; build(); }
+  else { for (let i = 0; i < 3; i++) { const f = document.getElementById('b' + i); if (f) { f.setAttribute('width', W + 80); f.setAttribute('height', H + 80); } } for (const it of items) it.last = -1; }
+}
+addEventListener('resize', resize);
+resize();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureText(); for (const it of items) it.last = -1; });
+addEventListener('keydown', e => { if (e.key === ' ' && document.activeElement === document.body) { /* native page scroll */ } });
+requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
