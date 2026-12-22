@@ -186,7 +186,7 @@ button.small2{font-size:15px;padding:11px 18px;background:var(--ink);color:var(-
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){am.textContent='That email looks off.';return;}
     const btn=again.querySelector('button');btn.disabled=true;am.textContent='';
     try{
-      const r=await fetch(API+'/api/recover',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email})});
+      const r=await fetch(API+'/api/recover',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,tile:ITEM})});
       am.textContent=r.ok?"If that email bought it, it's on its way. Check your inbox.":r.status===429?'Give it a few minutes and try again.':'Something went wrong. Try again?';
     }catch(e){am.textContent='Something went wrong. Try again?';}
     btn.disabled=false;
