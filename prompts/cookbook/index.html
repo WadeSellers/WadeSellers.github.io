@@ -1,0 +1,283 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your saved recipes, turned into a cookbook · Wade Sellers</title>
+<meta name="description" content="You've been saving recipes on Instagram for years. This prompt turns that folder into a cookbook on your phone. $4.99.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wadesellers.com/prompts/cookbook/">
+<meta property="og:title" content="Your saved recipes, turned into a cookbook">
+<meta property="og:description" content="You've been saving recipes for years and never open the folder. This prompt turns it into a cookbook on your phone.">
+<meta property="og:image" content="https://wadesellers.com/prompts/cookbook/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three recipe pages with big food photos, laid out on a blue and white striped kitchen towel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://wadesellers.com/prompts/cookbook/">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* A printed cookbook on a kitchen towel: white pages, ink, the towel's blue stripe, one egg-yolk button. */
+:root{--ink:#1b1c1f;--blue:#23509c;--yolk:#ffc82e;--page:#fdfcf8;--gut:max(20px,env(safe-area-inset-left));--gutr:max(20px,env(safe-area-inset-right));
+  --serif:Caprasimo,"Cooper Black","Rockwell Extra Bold",Georgia,serif;--sans:Figtree,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;overflow-x:clip;background:#fff;color:var(--ink);font:17px/1.5 var(--sans)}
+[hidden]{display:none!important}a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:400;text-wrap:balance}
+.in{max-width:1080px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+/* the towel's woven edge, across the top */
+body:before{content:"";display:block;height:calc(14px + env(safe-area-inset-top));background:linear-gradient(var(--blue),var(--blue)) 0 100%/100% 3px no-repeat,linear-gradient(var(--blue),var(--blue)) 0 0/100% calc(100% - 7px) no-repeat}
+
+/* the top */
+.top{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "h" "p" "f";padding-bottom:36px}
+.top.film{padding-top:26px}
+/* the picture on top while there is no film; it runs edge to edge, like the pages do */
+.art{grid-area:a;display:block;width:calc(100% + var(--gut) + var(--gutr));height:auto;aspect-ratio:16/9;object-fit:cover;object-position:60% 40%;margin:0 0 22px calc(var(--gut)*-1)}.film .art{display:none}
+.top.film{grid-template-columns:minmax(0,1fr) min(41vw,190px);grid-template-areas:"h h" "p v" "f f";column-gap:20px}
+h1{grid-area:h;margin:0 0 14px;font-size:clamp(35px,10.4vw,72px);line-height:1.02;letter-spacing:-.01em}
+.pitch{grid-area:p}.facts{grid-area:f}
+.lede{margin:0 0 20px;font-size:18px;line-height:1.45;max-width:31em}
+.film .lede{font-size:16px}
+button{font:800 18px/1.15 var(--sans);color:var(--ink);background:var(--yolk);border:0;border-radius:10px;padding:16px 24px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(1px)}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#buy{display:block;width:100%;max-width:340px;font-size:19px;padding:17px 16px}
+.film #buy{padding:15px 10px;font-size:18px}
+.cost{margin-left:.35em}
+@media (max-width:699px) and (orientation:portrait){.film .cost{display:block;margin:2px 0 0}}
+.fine{margin:10px 0 0;font-size:14px;line-height:1.4;color:#55585f}
+.msg{margin:12px 0 0;font-size:16px}.msg:empty{display:none}
+.facts{margin:24px 0 0;padding:0;list-style:none;font-size:16px;line-height:1.42;max-width:38em}
+.facts li{padding:10px 0;border-top:1px solid #d9dde4}
+.facts b{font-weight:800}
+
+/* the film (promo.mp4 + poster.jpg in this folder; the whole slot hides itself while poster.jpg is missing) */
+.vid{grid-area:v;margin:0;align-self:start}
+.vid .box{position:relative;aspect-ratio:9/16;background:#111;border-radius:10px;overflow:hidden}
+.vid video,.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vid .snd{position:absolute;inset:0;width:100%;height:100%;padding:0;background:none;border-radius:10px;font:800 14px/1 var(--sans)}
+.vid .snd span{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;padding:8px 12px;border-radius:7px;background:rgba(255,255,255,.94)}
+.vid.big .box{position:fixed;z-index:9;inset:0;aspect-ratio:auto;border-radius:0}.vid.big video{object-fit:contain}.vid.big img{display:none}
+.vid.big .snd span{bottom:calc(18px + env(safe-area-inset-bottom))}
+
+/* your prompt, once it's yours */
+.got{padding-top:30px;padding-bottom:44px;scroll-margin-top:10px}
+.got h2{margin:0 0 12px;font-size:clamp(28px,7vw,40px);line-height:1.08}
+.got ol{margin:0 0 22px;padding:0 0 0 1.3em;max-width:36em}.got li{margin:0 0 6px}
+.sheet{border:2px solid var(--blue);border-radius:4px;padding:20px 18px;background:var(--page)}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.5 var(--sans)}
+#copy{margin:0 0 18px}.done{background:#a9dfa0!important}
+
+/* the towel, with the pages lying on it */
+.towel{position:relative;padding:44px 0 34px;background-color:#f3f5f6;
+  background-image:
+   repeating-linear-gradient(0deg,rgba(40,55,80,.035) 0 1px,transparent 1px 3px),
+   repeating-linear-gradient(90deg,rgba(40,55,80,.03) 0 1px,transparent 1px 3px),
+   linear-gradient(180deg,transparent 0 54px,rgba(35,80,156,.88) 54px 60px,transparent 60px 68px,rgba(35,80,156,.88) 68px 108px,transparent 108px 116px,rgba(35,80,156,.88) 116px 122px,transparent 122px)}
+.pages{display:flex;gap:18px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);padding:26px var(--gutr) 30px var(--gut);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pages::-webkit-scrollbar{display:none}
+.pg{--c:#c4311d;flex:0 0 min(82vw,330px);scroll-snap-align:start;margin:0;background:var(--page);box-shadow:0 1px 1px rgba(20,30,50,.18),0 3px 6px rgba(20,30,50,.14),0 16px 26px -8px rgba(20,30,50,.34)}
+.pg img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.pg .t{padding:18px 18px 16px}
+.pg h3{margin:0 0 12px;font-size:28px;line-height:1.04}
+.nums{display:flex;gap:22px;margin:0 0 2px;color:var(--c)}
+.nums div{font:400 38px/1 var(--serif)}.nums small{display:block;font:600 13px/1.3 var(--sans);color:var(--ink);margin-top:3px}
+.macro{margin:8px 0 16px;font-size:13px;color:#55585f}
+.pg h4{margin:0 0 7px;font:800 14px/1.2 var(--sans);color:var(--c)}
+.ing{margin:0 0 16px;padding:0;list-style:none;columns:2;column-gap:16px;font-size:13.5px;line-height:1.32}
+.ing li{break-inside:avoid;padding:0 0 6px}
+.pg ol{margin:0 0 20px;padding:0 0 0 1.25em;font-size:14.5px;line-height:1.38}.pg ol li{margin:0 0 6px}.pg ol li::marker{font-weight:800;color:var(--c)}
+.pg .cr{margin:0;padding:10px 0 0;border-top:1px solid #ddd8cc;font-size:12.5px;line-height:1.35;color:#55585f}
+.note{font-size:15px;line-height:1.45}
+
+/* the words after */
+.more{display:grid;gap:34px;padding-top:44px;padding-bottom:20px}
+.more h2,.again h2{margin:0 0 10px;font-size:clamp(27px,7vw,36px);line-height:1.08}
+.more p{margin:0 0 12px;max-width:33em}
+.how{margin:0;padding:0;list-style:none;counter-reset:s}
+.how li{counter-increment:s;position:relative;padding:0 0 16px 46px;max-width:33em}
+.how li:before{content:counter(s);position:absolute;left:0;top:-7px;font:400 34px/1.2 var(--serif);color:var(--blue)}
+.again{padding-top:26px;padding-bottom:50px}
+.again form{max-width:33em}.again h2{font-size:24px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.again input{flex:1 1 190px;min-width:0;font:17px var(--sans);padding:13px 14px;border:1.5px solid #8b919c;border-radius:10px;background:#fff;color:var(--ink)}
+.again button{background:var(--ink);color:#fff;padding:13px 20px;font-size:17px}
+footer{border-top:3px solid var(--blue)}
+.foot{padding-top:20px;padding-bottom:calc(40px + env(safe-area-inset-bottom));font-size:15px}
+
+@media (min-width:700px){
+  .top{padding-bottom:50px}.top.film{padding-top:44px}
+  .art{aspect-ratio:5/2}
+  .top.film{grid-template-columns:minmax(0,1fr) 250px;grid-template-areas:"h v" "p v" "f v";grid-template-rows:auto auto 1fr;column-gap:52px}
+  .top.film h1{font-size:clamp(44px,6.6vw,68px)}
+  .lede,.film .lede{font-size:20px}
+  .more{grid-template-columns:1fr 1fr;gap:56px;padding-top:60px}
+}
+@media (min-width:1000px){
+  .top:not(.film){padding-top:48px;grid-template-columns:1.1fr 1fr;grid-template-areas:"h a" "p a" "f f";column-gap:60px;grid-template-rows:auto 1fr}
+  .top:not(.film) h1{font-size:62px}
+  .art{width:100%;height:100%;min-height:380px;aspect-ratio:auto;margin:0;object-position:75% 50%}
+  .top:not(.film) .facts{max-width:none;columns:2;column-gap:60px;margin-top:34px}.top:not(.film) .facts li{break-inside:avoid}
+  .top.film{grid-template-columns:minmax(0,1fr) 300px;column-gap:80px}
+  .pages{overflow:visible;max-width:1080px;margin:0 auto;gap:30px}
+  .pg{flex:1 1 0;min-width:0}.pg:nth-child(2){margin-top:34px}.pg:nth-child(3){margin-top:10px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .top.film{padding-top:16px}
+  .top:not(.film){padding-top:16px;grid-template-columns:minmax(0,1fr) 34vw;grid-template-areas:"h a" "p a" "f f";grid-template-rows:auto 1fr;column-gap:32px}
+  .art{width:100%;height:100%;aspect-ratio:auto;min-height:0;margin:0;object-position:75% 50%}
+  h1,.top.film h1{font-size:34px;margin-bottom:8px}
+  .lede,.film .lede{font-size:16px;margin-bottom:12px}
+  .top.film{grid-template-columns:minmax(0,1fr) min(26vw,calc((100vh - 60px)*.5625));grid-template-areas:"h v" "p v" "f f";grid-template-rows:auto 1fr auto;column-gap:32px}
+}
+@media (prefers-reduced-motion:no-preference){.pages{scroll-behavior:smooth}}
+</style></head><body>
+<main>
+<div class="in top film" id="top">
+  <img class="art" src="bowl.jpg" width="1000" height="640" loading="lazy" alt="A white bowl of toasted oats, yogurt, blackberries and raspberries">
+  <h1>Your saved recipes, turned into a cookbook.</h1>
+  <div class="pitch">
+    <p class="lede">You've been saving recipes on Instagram for years, and you never open the folder. Paste this prompt and that folder becomes a cookbook on your phone.</p>
+    <button id="buy" type="button">Get the prompt <span class="cost">$4.99</span></button>
+    <p class="msg" id="msg" role="status"></p>
+    <p class="fine" id="fine">Card, Apple Pay or Google Pay. It opens right here and lands in your email too.</p>
+  </div>
+  <figure class="vid" id="vid">
+    <div class="box"><img id="poster" src="poster.jpg" alt=""><video id="film" muted loop playsinline preload="metadata" poster="poster.jpg" aria-label="A short film about turning saved recipes into a cookbook"></video>
+      <button type="button" class="snd" id="snd"><span>Tap for sound</span></button></div>
+  </figure>
+  <ul class="facts">
+    <li><b>It runs in Meta's Muse app</b> with your Instagram connected. US and Canada for now. Muse is free to start, and Meta may ask for a card when you sign up.</li>
+    <li><b>It starts with your best 10.</b> Each time you say "keep going," it adds 10 more.</li>
+    <li><b>Only recipes that are written down.</b> If the amounts are only spoken in the video, that one is left out.</li>
+    <li><b>It's for your own kitchen.</b> The recipes and photos belong to the people who posted them, and every page credits them.</li>
+  </ul>
+</div>
+
+<section class="in got" id="got" hidden aria-live="polite">
+  <h2>Here's your prompt.</h2>
+  <p id="gotmsg"></p>
+  <ol><li>In Muse, open Settings, then Connectors, and connect Instagram.</li><li>Paste the prompt into a new chat.</li><li>Change the collection name in the first line to the name of yours, then send it.</li></ol>
+  <button id="copy" type="button">Copy the prompt</button>
+  <div class="sheet"><pre id="p"></pre></div>
+</section>
+
+<section class="towel" aria-label="Sample pages">
+  <div class="pages" id="pages" tabindex="0" aria-label="Three sample recipe pages">
+    <article class="pg"><img src="eggs.jpg" width="800" height="600" alt="Four eggs poached in tomato sauce in a black pan, with pieces of feta">
+      <div class="t"><h3>Eggs in Tomato Sauce</h3>
+      <div class="nums"><div>325<small>calories</small></div><div>19g<small>protein</small></div></div>
+      <p class="macro">20g carbs, 20g fat. Per serving, serves 2.</p>
+      <h4>Ingredients</h4><ul class="ing"><li>4 large eggs</li><li>1 can (14.5 oz) crushed tomatoes</li><li>1/2 medium onion, diced</li><li>2 cloves garlic, minced</li><li>1 tbsp olive oil</li><li>1 tsp paprika</li><li>1 oz feta</li><li>Dried parsley, to finish</li></ul>
+      <h4>Steps</h4><ol><li>Cook the onion in the oil over medium heat, 5 minutes.</li><li>Add garlic and paprika, 1 minute.</li><li>Add the tomatoes and simmer 10 minutes.</li><li>Make four wells, crack in the eggs, cover, and cook 6 minutes.</li><li>Top with the feta and parsley.</li></ol>
+      <p class="cr">In yours: who posted it, with a link to the post.</p></div></article>
+    <article class="pg" style="--c:#1f7a4d"><img src="salmon.jpg" width="800" height="600" loading="lazy" alt="A seared salmon fillet with yogurt sauce, thyme, roasted peppers and zucchini">
+      <div class="t"><h3>Salmon with Peppers and Yogurt</h3>
+      <div class="nums"><div>440<small>calories</small></div><div>35g<small>protein</small></div></div>
+      <p class="macro">12g carbs, 27g fat. Per serving, serves 2.</p>
+      <h4>Ingredients</h4><ul class="ing"><li>2 salmon fillets, 5 oz each</li><li>2 bell peppers, halved</li><li>1 medium zucchini, sliced thick</li><li>1 tbsp olive oil</li><li>1/3 cup 2% Greek yogurt</li><li>1 tbsp lemon juice</li><li>Salt and pepper, to taste</li><li>Thyme, to finish</li></ul>
+      <h4>Steps</h4><ol><li>Heat the oven to 425°F.</li><li>Toss the peppers and zucchini in half the oil and roast 25 minutes.</li><li>Sear the salmon in the rest of the oil, 4 minutes a side.</li><li>Stir the lemon into the yogurt and spoon it on top.</li></ol>
+      <p class="cr">In yours: who posted it, with a link to the post.</p></div></article>
+    <article class="pg" style="--c:#8a3d7a"><img src="chili.jpg" width="800" height="600" loading="lazy" alt="A big pot of beef and bean chili with corn, okra and chopped herbs">
+      <div class="t"><h3>Big Pot Beef Chili</h3>
+      <div class="nums"><div>240<small>calories</small></div><div>22g<small>protein</small></div></div>
+      <p class="macro">25g carbs, 7g fat. Per serving, serves 6.</p>
+      <h4>Ingredients</h4><ul class="ing"><li>1 lb lean ground beef (93%)</li><li>1 can (28 oz) diced tomatoes</li><li>1 can (15 oz) kidney beans, drained</li><li>1 cup corn</li><li>1 cup sliced okra</li><li>1 medium onion, diced</li><li>2 carrots, diced</li><li>3 cloves garlic, minced</li><li>2 tbsp chili powder</li><li>Parsley, to finish</li></ul>
+      <h4>Steps</h4><ol><li>Brown the beef in a big pot, 8 minutes.</li><li>Add the onion, carrots and garlic, 5 minutes.</li><li>Stir in the chili powder, tomatoes and beans.</li><li>Cover and simmer 30 minutes.</li><li>Add the corn and okra, 10 minutes more.</li></ol>
+      <p class="cr">In yours: who posted it, with a link to the post.</p></div></article>
+  </div>
+  <div class="in note">Sample pages, with our own simple recipes. Yours are made from what you saved, with the photo from each post.</div>
+</section>
+
+<div class="in more">
+  <section><h2>How it goes</h2>
+    <ol class="how"><li>Connect Instagram in Muse, under Settings, then Connectors.</li><li>Paste the prompt with the name of your saved collection.</li><li>Get a PDF sized for your phone: a cover, a contents page you can tap, and one page for each recipe.</li></ol></section>
+  <section><h2>What was in my folder</h2>
+    <p>I had 109 posts saved. 62 had the whole recipe written out, 30 only had it in the video, and 17 weren't recipes at all.</p>
+    <p>The prompt has Muse count yours first, so you know what you've got before it makes a page. When a post leaves something out, the page says so.</p></section>
+</div>
+
+<section class="in again"><form id="again" novalidate>
+  <h2><label for="em">Bought it already?</label></h2>
+  <div class="row"><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="your email" required><button type="submit">Send it again</button></div>
+  <p class="msg" id="againmsg" role="status"></p></form></section>
+</main>
+<footer><div class="in foot">Made a cookbook with it? Tag me, I want to see it. <a href="https://www.instagram.com/wadesellers/">@wadesellers</a></div></footer>
+<script>
+(()=>{
+  const $=s=>document.getElementById(s);
+  const Q=new URLSearchParams(location.search);
+  const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  let API='https://lookbook.wadesellers.com';
+  if(LOCAL){try{if(Q.get('api'))sessionStorage.setItem('api',Q.get('api'));API=sessionStorage.getItem('api')||'http://127.0.0.1:8788';}catch(e){API='http://127.0.0.1:8788';}}   // local tests point at a local Worker
+  const ITEM='cookbook',KEY='cookbook-prompt';
+
+  /* the film: plays silently on its own, a tap opens it big with sound, another tap puts it back */
+  const vid=$('vid'),film=$('film'),snd=$('snd'),poster=$('poster'),label=snd.querySelector('span');
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const noFilm=()=>{vid.hidden=true;$('top').classList.remove('film');};
+  const haveFilm=()=>{
+    film.addEventListener('playing',()=>{poster.style.visibility='hidden';});
+    film.addEventListener('error',()=>{snd.hidden=true;film.hidden=true;poster.style.visibility='';});   // poster only, no video: keep the picture
+    film.src='promo.mp4';film.muted=true;
+    if(still)label.textContent='Play the film';else film.play().catch(()=>{label.textContent='Play the film';});
+  };
+  if(poster.complete)poster.naturalWidth?haveFilm():noFilm();else{poster.onload=haveFilm;poster.onerror=noFilm;}
+  const shut=()=>{vid.classList.remove('big');film.muted=true;label.textContent='Tap for sound';if(still)film.pause();snd.focus({preventScroll:true});};
+  snd.onclick=()=>{
+    if(vid.classList.contains('big')){shut();return;}
+    vid.classList.add('big');film.muted=false;film.currentTime=0;film.play().catch(()=>{});label.textContent='Close';
+  };
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&vid.classList.contains('big'))shut();});
+
+  /* the prompt: Stripe Checkout, fetched only for a paid session */
+  const buy=$('buy'),msg=$('msg');
+  const FAIL="I couldn't fetch your prompt just now. Reload this page in a minute; your payment is safe.";
+  let unlocked=false;
+  function show(text){$('p').textContent=text;$('got').hidden=false;unlocked=true;buy.textContent='Copy the prompt';$('fine').textContent="It's yours. It's below, and in your email.";}
+  async function load(session,fresh){
+    if(fresh)msg.textContent='Getting your prompt…';
+    try{
+      const r=await fetch(API+'/api/prompt?session='+encodeURIComponent(session),{headers:{accept:'application/json'}});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.prompt&&j.tile===ITEM){show(j.prompt);msg.textContent='';try{localStorage.setItem(KEY,session);}catch(e){}
+        if(fresh){$('gotmsg').textContent="Thanks! It's yours, and a copy is on its way to your email.";requestAnimationFrame(()=>$('got').scrollIntoView({block:'start',behavior:still?'auto':'smooth'}));}return true;}
+      if(fresh)msg.textContent=r.status===402?"That payment didn't go through. Try again?":FAIL;
+      else if([400,402,404].includes(r.status)){try{localStorage.removeItem(KEY);}catch(e){}}   // a server hiccup never forgets a purchase
+    }catch(e){msg.textContent=fresh?FAIL:'';}
+    return false;
+  }
+  buy.onclick=async()=>{
+    if(unlocked){copyIt(buy);return;}
+    buy.disabled=true;msg.textContent='';
+    try{
+      const r=await fetch(API+'/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tile:ITEM})});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.url){location.href=j.url;return;}
+      msg.textContent=[404,503].includes(r.status)?'The prompt goes on sale soon.':'Something went wrong. Try again?';
+    }catch(e){msg.textContent='Something went wrong. Try again?';}
+    buy.disabled=false;
+  };
+  addEventListener('pageshow',e=>{if(e.persisted)buy.disabled=false;});   // the back button out of checkout
+  const paid=Q.get('paid');
+  if(paid)load(paid,true).then(ok=>{if(ok)history.replaceState(null,'',location.pathname);});   // keep the paid link on a failure, so a reload tries again
+  else{
+    if(Q.has('cancelled')){msg.textContent="No charge. It's here whenever you want it.";history.replaceState(null,'',location.pathname);}
+    let s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+    if(s)load(s,false);
+  }
+
+  const again=$('again'),am=$('againmsg');
+  again.onsubmit=async(e)=>{
+    e.preventDefault();const email=$('em').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){am.textContent='That email looks off.';return;}
+    const btn=again.querySelector('button');btn.disabled=true;am.textContent='';
+    try{
+      const r=await fetch(API+'/api/recover',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,tile:ITEM})});
+      am.textContent=r.ok?"If that email bought it, it's on its way. Check your inbox.":r.status===429?'Give it a few minutes and try again.':'Something went wrong. Try again?';
+    }catch(e){am.textContent='Something went wrong. Try again?';}
+    btn.disabled=false;
+  };
+
+  async function copyIt(c){const t=$('p').textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}c.textContent='Copied';c.classList.add('done');setTimeout(()=>{c.textContent='Copy the prompt';c.classList.remove('done')},2500);}
+  $('copy').onclick=()=>copyIt($('copy'));
+})();
+</script></body></html>
